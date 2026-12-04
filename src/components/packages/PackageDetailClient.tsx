@@ -19,6 +19,7 @@ import PackageServiceDetails from "./PackageServiceDetails";
 import PackageDepartureDates from "./PackageDepartureDates";
 import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
+import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
 
 interface PackageDetailClientProps {
   pkg: FullPackage;
@@ -98,6 +99,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const departureDates = upcomingPackageDates(pkg.departureDates);
+  const dayPhotos = itineraryDayPhotos(pkg.gallery, pkg.itinerary.length);
 
   const testimonials = useMemo(() => {
     const destination = packageDestinationLabel(pkg).toLowerCase();
@@ -280,11 +282,9 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
 
                 <div>
                   {pkg.itinerary.map((day, index) => {
-                    const galleryItem = pkg.gallery.length
-                      ? pkg.gallery[index % pkg.gallery.length]
-                      : undefined;
+                    const galleryItem = dayPhotos[index];
                     const image = galleryItem?.image;
-                    const showImage = Boolean(image) && (index === 0 || index % 3 === 2);
+                    const showImage = Boolean(image);
                     return (
                       <article key={day.day} className="grid gap-4 border-b border-primary/12 py-6 sm:grid-cols-[72px_minmax(0,1fr)] sm:gap-7">
                         <div>
