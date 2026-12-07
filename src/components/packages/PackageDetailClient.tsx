@@ -267,7 +267,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
             </ScrollReveal>
 
             {departureDates.length > 0 ? (
-              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} /></ScrollReveal>
+              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} /></ScrollReveal>
             ) : null}
 
             {/* Itinerary timeline */}

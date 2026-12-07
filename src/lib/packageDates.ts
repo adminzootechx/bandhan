@@ -16,7 +16,7 @@ export function normalizePackageDates(value: unknown): PackageDepartureDate[] {
   const seen = new Set<string>();
   value.forEach((row: unknown, index) => {
     if (!row || typeof row !== "object" || Array.isArray(row)) throw new PackageDateError(`Departure ${index + 1} is invalid.`);
-    const { startDate, endDate } = row as Record<string, unknown>;
+    const { startDate, endDate, departureType, fare, seatsLeft, soldOut, note, highlight } = row as Record<string, unknown>;
     if ((startDate === "" || startDate === undefined) && (endDate === "" || endDate === undefined)) return;
     if (!isCalendarDate(startDate)) throw new PackageDateError(`Choose a valid start date for departure ${index + 1}.`);
     if (endDate !== "" && endDate !== undefined && !isCalendarDate(endDate)) {
@@ -26,8 +26,23 @@ export function normalizePackageDates(value: unknown): PackageDepartureDate[] {
       throw new PackageDateError(`Departure ${index + 1} cannot end before it starts.`);
     }
     if (seen.has(startDate)) throw new PackageDateError(`The start date ${startDate} is repeated. Keep one entry per departure.`);
+    if (departureType !== undefined && departureType !== "" && departureType !== "mumbai" && departureType !== "joining-leaving") throw new PackageDateError(`Choose a valid departure type for departure ${index + 1}.`);
+    if (fare !== undefined && fare !== "" && (typeof fare !== "number" || !Number.isFinite(fare) || fare < 0)) throw new PackageDateError(`Enter a valid fare for departure ${index + 1}.`);
+    if (seatsLeft !== undefined && seatsLeft !== "" && (typeof seatsLeft !== "number" || !Number.isInteger(seatsLeft) || seatsLeft < 0)) throw new PackageDateError(`Enter a valid seat count for departure ${index + 1}.`);
+    if (soldOut !== undefined && typeof soldOut !== "boolean") throw new PackageDateError(`Choose a valid availability for departure ${index + 1}.`);
+    if (note !== undefined && typeof note !== "string") throw new PackageDateError(`Enter a valid note for departure ${index + 1}.`);
+    if (highlight !== undefined && highlight !== "" && highlight !== "lowest-price" && highlight !== "celebration") throw new PackageDateError(`Choose a valid highlight for departure ${index + 1}.`);
     seen.add(startDate);
-    dates.push({ startDate, ...(endDate ? { endDate: String(endDate) } : {}) });
+    dates.push({
+      startDate,
+      ...(endDate ? { endDate: String(endDate) } : {}),
+      ...(departureType ? { departureType: departureType as PackageDepartureDate["departureType"] } : {}),
+      ...(fare !== undefined && fare !== "" ? { fare: fare as number } : {}),
+      ...(seatsLeft !== undefined && seatsLeft !== "" ? { seatsLeft: seatsLeft as number } : {}),
+      ...(soldOut !== undefined ? { soldOut: soldOut as boolean } : {}),
+      ...(typeof note === "string" && note.trim() ? { note: note.trim() } : {}),
+      ...(highlight ? { highlight: highlight as PackageDepartureDate["highlight"] } : {}),
+    });
   });
   return dates.sort((a, b) => a.startDate.localeCompare(b.startDate));
 }

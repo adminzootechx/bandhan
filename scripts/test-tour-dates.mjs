@@ -59,6 +59,7 @@ function routes() {
   const writes = [];
   const route = load("src/app/api/content/[collection]/route.ts", {
     "next/server": { NextResponse: { json: (body, init) => new Response(JSON.stringify(body), init) } },
+    "@/lib/blogSlug": { normalizeBlogSlug: (item) => item },
     "@/lib/db": { isDbConfigured: () => true },
     "@/lib/admin/auth": { requireAdmin: () => true },
     "@/lib/packageDates": dates,
@@ -117,4 +118,28 @@ test("date pickers and public booking links render the saved start and end dates
   assert.match(publicHtml, /26 Oct 2026/);
   assert.match(publicHtml, /date=2026-10-20/);
   assert.match(publicHtml, /Book this date/);
+});
+
+test("departure card details survive saving and sold-out dates cannot be booked", () => {
+  const rich = dates.normalizePackageDates([
+    { startDate: "2027-01-06", departureType: "mumbai", fare: 50000, seatsLeft: 6, note: "Lowest Price", highlight: "lowest-price" },
+    { startDate: "2027-01-09", departureType: "joining-leaving", fare: 34000, seatsLeft: 0, soldOut: true, note: "Republic Day", highlight: "celebration" },
+  ]);
+  assert.equal(rich[0].fare, 50000);
+  assert.equal(rich[0].departureType, "mumbai");
+  assert.equal(rich[1].soldOut, true);
+  assert.throws(() => dates.normalizePackageDates([{ startDate: "2027-01-06", seatsLeft: -1 }]));
+
+  const React = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const { default: PublicDates } = load("src/components/packages/PackageDepartureDates.tsx", {
+    "next/link": (props) => React.createElement("a", props, props.children), "@/lib/packageDates": dates,
+  });
+  const html = renderToStaticMarkup(React.createElement(PublicDates, { packageId: "japan", dates: rich }));
+  assert.match(html, /All departure dates \(2\)/);
+  assert.match(html, /₹50,000/);
+  assert.match(html, /6 seats/);
+  assert.match(html, /Sold out/);
+  assert.match(html, /Lowest Price/);
+  assert.equal((html.match(/href="\/book\?/g) || []).length, 1);
 });

@@ -99,6 +99,12 @@ export interface PackageServiceDetails {
 export interface PackageDepartureDate {
   startDate: string;
   endDate?: string;
+  departureType?: "mumbai" | "joining-leaving";
+  fare?: number;
+  seatsLeft?: number;
+  soldOut?: boolean;
+  note?: string;
+  highlight?: "lowest-price" | "celebration";
 }
 
 export interface TourPackage {
