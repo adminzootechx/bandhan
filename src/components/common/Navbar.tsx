@@ -82,8 +82,8 @@ const PACKAGE_GROUPS = [
     items: [
       { label: "Assam, Meghalaya & Arunachal", href: "/packages/3-sisters-tour" },
       { label: "Nagaland, Manipur, Tripura & Mizoram", href: "/packages/4-sisters-tour" },
-      { label: "Sikkim & Darjeeling — 7 Days", href: "/packages/sikkim-darjeeling-6n" },
-      { label: "Sikkim, Lachung & Darjeeling — 10 Days", href: "/packages/sikkim-darjeeling-9n" },
+      { label: "Sikkim & Darjeeling", href: "/packages/sikkim-darjeeling-6n" },
+      { label: "Sikkim, Lachung & Darjeeling", href: "/packages/sikkim-darjeeling-9n" },
     ],
   },
   {
