@@ -122,6 +122,12 @@ export interface TourPackage {
   /** Travel-style collections can overlap the primary category. */
   travelStyles?: TravelStyle[];
   isPopular?: boolean;
+  /** Show in the header "Packages" dropdown. Unset falls back to the default menu list. */
+  showInMenu?: boolean;
+  /** Shorter name for the header dropdown; the title is used when blank. */
+  menuLabel?: string;
+  /** Header dropdown column: "Northeast India" | "Domestic" | "International" | "Group Tours". */
+  menuSection?: "Northeast India" | "Domestic" | "International" | "Group Tours";
   tagline?: string;
   overview?: string;
   heroImage?: string;

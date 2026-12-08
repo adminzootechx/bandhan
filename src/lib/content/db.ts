@@ -5,6 +5,7 @@ import { seedForCollection } from "./seeds";
 import type { CollectionKey, WithId } from "@/lib/admin/types";
 
 const COLLECTIONS: CollectionKey[] = [
+  "settings",
   "destinations",
   "packages",
   "testimonials",

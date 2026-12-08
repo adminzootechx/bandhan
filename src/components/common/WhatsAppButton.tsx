@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { WHATSAPP_HREF } from "@/lib/contact";
+import { useSiteSettings, whatsappHref } from "@/lib/siteSettings";
 
 // Floating "chat on WhatsApp" button, bottom-right on every public page.
 // Miles (the chatbot) sits bottom-left.
@@ -9,9 +9,10 @@ const DEFAULT_MESSAGE = "Hello Bandhan Tours! I would like to know more about yo
 
 export default function WhatsAppButton() {
   const pathname = usePathname();
+  const settings = useSiteSettings();
   if (pathname?.startsWith("/admin") || pathname?.startsWith("/agent")) return null;
 
-  const href = `${WHATSAPP_HREF}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
+  const href = `${whatsappHref(settings.whatsapp)}?text=${encodeURIComponent(DEFAULT_MESSAGE)}`;
 
   return (
     <a

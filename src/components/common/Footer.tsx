@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
+import { telHref, useSiteSettings } from "@/lib/siteSettings";
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const settings = useSiteSettings();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,12 +37,12 @@ export const Footer: React.FC = () => {
               className="object-contain"
             />
             <p className="text-sm text-slate-400 font-sans leading-relaxed">
-              We create custom travel experiences designed to showcase the authentic colors and rich culture of every destination.
+              {settings.footerAbout}
             </p>
             {/* Social Links */}
             <div className="flex gap-4">
               <a
-                href="https://www.facebook.com/bandhantours1222"
+                href={settings.facebookUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white transition-colors duration-300 hover:bg-accent"
@@ -51,7 +53,7 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="https://www.instagram.com/bandhantours"
+                href={settings.instagramUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white transition-colors duration-300 hover:bg-accent"
@@ -64,7 +66,7 @@ export const Footer: React.FC = () => {
                 </svg>
               </a>
               <a
-                href="https://www.linkedin.com/company/82365776/admin"
+                href={settings.linkedinUrl}
                 target="_blank"
                 rel="noreferrer"
                 className="flex h-11 w-11 items-center justify-center rounded-full bg-slate-900 text-white transition-colors duration-300 hover:bg-accent"
@@ -119,21 +121,21 @@ export const Footer: React.FC = () => {
                 <svg className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
                 </svg>
-                <span>+91 94223 32610</span>
+                <a href={telHref(settings.phone)} className="transition-colors hover:text-gold">{settings.phone}</a>
               </li>
               <li className="flex items-start gap-3">
                 <svg className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
                   <polyline points="22,6 12,13 2,6" />
                 </svg>
-                <span>info@bandhantours.com</span>
+                <a href={`mailto:${settings.email}`} className="break-all transition-colors hover:text-gold">{settings.email}</a>
               </li>
               <li className="flex items-start gap-3">
                 <svg className="w-5 h-5 text-accent flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span>226, Lodha Supremus Tower 2, Road No. 22, Wagle Industrial Estate, Thane West – 400604</span>
+                <span>{settings.address}</span>
               </li>
             </ul>
           </div>
@@ -144,7 +146,7 @@ export const Footer: React.FC = () => {
               Newsletter
             </h4>
             <p className="text-sm font-sans text-slate-400">
-              Subscribe to get exclusive discounts, group tour announcements, and travel stories direct to your inbox.
+              {settings.footerNewsletter}
             </p>
             <form onSubmit={handleSubscribe} className="flex gap-2">
               <input

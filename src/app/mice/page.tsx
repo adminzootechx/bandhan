@@ -24,6 +24,7 @@ import { Container } from "@/components/ui/Container";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import MiceHero from "@/components/mice/MiceHero";
 import MiceEnquiryForm from "@/components/mice/MiceEnquiryForm";
+import CorporateDeskContact from "@/components/mice/CorporateDeskContact";
 
 export const metadata: Metadata = {
   title: "Corporate & MICE Travel | Bandhan Tours",
@@ -624,14 +625,7 @@ export default function MicePage() {
 
                 <div className="mt-8 border-t border-primary/15 pt-7">
                   <p className="text-xs font-bold uppercase tracking-[0.16em] text-foreground-light">Corporate desk</p>
-                  <p className="mt-3 font-heading text-lg font-bold text-primary">Nikita Patil</p>
-                  <p className="text-sm text-foreground-muted">Corporate sales and operations</p>
-                  <a href="tel:+919175685400" className="mt-4 block font-heading text-xl font-bold text-primary hover:text-accent">+91 91756 85400</a>
-                  <a href="mailto:nikita@bandhantours.com" className="mt-1 block text-sm text-foreground-muted hover:text-accent">nikita@bandhantours.com</a>
-                  <p className="mt-5 text-sm leading-6 text-foreground-muted">
-                    Bandhan Tours Pvt. Ltd., Tower 2, Lodha Supremus, 226 Road No. 22,
-                    Wagle Industrial Estate, Thane
-                  </p>
+                  <CorporateDeskContact />
                 </div>
               </ScrollReveal>
 

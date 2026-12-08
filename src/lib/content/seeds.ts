@@ -7,6 +7,7 @@ import {
 } from "@/data/mockData";
 import { testimonialData } from "@/data/testimonialData";
 import type { Banner, CollectionKey, WithId } from "@/lib/admin/types";
+import { DEFAULT_SITE_SETTINGS } from "@/lib/siteSettingsDefaults";
 
 const defaultBanners: Banner[] = [
   {
@@ -24,6 +25,7 @@ const defaultBanners: Banner[] = [
 ];
 
 export const contentSeeds: Record<CollectionKey, WithId[]> = {
+  settings: [DEFAULT_SITE_SETTINGS],
   destinations,
   packages: featuredPackages,
   testimonials: testimonialData.map((item) => ({

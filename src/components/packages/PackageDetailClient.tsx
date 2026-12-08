@@ -20,6 +20,7 @@ import PackageDepartureDates from "./PackageDepartureDates";
 import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
 import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
+import { telHref, useSiteSettings } from "@/lib/siteSettings";
 
 interface PackageDetailClientProps {
   pkg: FullPackage;
@@ -96,6 +97,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   relatedPackages,
 }) => {
   const router = useRouter();
+  const settings = useSiteSettings();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const departureDates = upcomingPackageDates(pkg.departureDates);
@@ -543,7 +545,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
                   </SecondaryButton>
 
                   <a
-                    href="tel:+919422332610"
+                    href={telHref(settings.phone)}
                     className="flex w-full items-center justify-center gap-2 border border-primary/15 px-6 py-3 text-xs font-semibold text-primary transition-colors duration-300 hover:border-primary hover:bg-primary hover:text-white"
                   >
                     <Phone size={14} strokeWidth={2} aria-hidden="true" />

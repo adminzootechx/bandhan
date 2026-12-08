@@ -16,6 +16,7 @@ import {
   Megaphone,
   PanelTop,
   ChartNoAxesCombined,
+  Settings,
 } from "lucide-react";
 
 export interface AdminNavItem {
@@ -55,6 +56,7 @@ export const adminNavGroups: AdminNavGroup[] = [
       { label: "Blog", href: "/admin/blog", icon: BookOpenText },
       { label: "Banners", href: "/admin/banners", icon: PanelTop },
       { label: "Announcements", href: "/admin/announcements", icon: Megaphone },
+      { label: "Site Settings", href: "/admin/settings", icon: Settings },
     ],
   },
 ];

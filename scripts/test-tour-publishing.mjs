@@ -454,6 +454,7 @@ test("the admin renders group-tour creation, draft publishing and category-movin
     "./TourDatesEditor": () => null,
     "@/lib/packageDates": load("src/lib/packageDates.ts"),
     "@/lib/priceLabel": load("src/lib/priceLabel.ts"),
+    "@/lib/packageMenu": load("src/lib/packageMenu.ts"),
     "@/lib/admin/packageDraft": { usePackageEditorDraft: () => [null, () => {}] },
   });
   const html = renderToStaticMarkup(React.createElement(Manager));
@@ -461,4 +462,16 @@ test("the admin renders group-tour creation, draft publishing and category-movin
   assert.match(html, /Add to Group Tours/);
   assert.match(html, /Move to category/);
   assert.match(html, />Publish<\/button>/);
+});
+
+test("the header package menu keeps its original entries and follows admin overrides", () => {
+  const menu = load("src/lib/packageMenu.ts");
+  const sikkim = { ...trip, id: "sikkim-darjeeling-9n", title: "Sikkim Lachung Darjeeling 9N", category: "Group Tours" };
+  const fresh = { ...trip, id: "new-goa", title: "Goa Beaches", category: "Domestic" };
+  let groups = plain(menu.buildPackageMenu([sikkim, fresh]));
+  assert.deepEqual(groups, [{ heading: "Northeast India", items: [{ label: "Sikkim, Lachung & Darjeeling", href: "/packages/sikkim-darjeeling-9n" }] }]);
+  groups = plain(menu.buildPackageMenu([{ ...sikkim, showInMenu: false }, { ...fresh, showInMenu: true, menuLabel: "Goa" }, { ...trip, id: "draft-one", showInMenu: true, status: "draft" }]));
+  assert.deepEqual(groups, [{ heading: "Domestic", items: [{ label: "Goa", href: "/packages/new-goa" }] }]);
+  groups = plain(menu.buildPackageMenu([{ ...sikkim, menuSection: "International" }]));
+  assert.equal(groups[0].heading, "International");
 });

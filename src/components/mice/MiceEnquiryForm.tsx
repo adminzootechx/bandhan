@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Check } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { submitEnquiry } from "@/lib/admin/store";
+import { telHref, useSiteSettings } from "@/lib/siteSettings";
 
 const EVENT_TYPES = [
   "Meeting / leadership offsite",
@@ -53,6 +54,7 @@ const emptyForm = {
  * changes to that screen.
  */
 export default function MiceEnquiryForm() {
+  const settings = useSiteSettings();
   const [form, setForm] = useState(emptyForm);
   const [services, setServices] = useState<string[]>([]);
   const [submitted, setSubmitted] = useState(false);
@@ -136,14 +138,14 @@ export default function MiceEnquiryForm() {
         <ul className="mt-7 space-y-3 border-t border-slate-100 pt-6 text-sm text-foreground-muted">
           <li>
             Need to move faster? Call{" "}
-            <a href="tel:+919175685400" className="font-bold text-primary">
-              +91 91756 85400
+            <a href={telHref(settings.corporatePhone)} className="font-bold text-primary">
+              {settings.corporatePhone}
             </a>
           </li>
           <li>
             Have an RFP document?{" "}
-            <a href="mailto:nikita@bandhantours.com" className="font-bold text-primary">
-              nikita@bandhantours.com
+            <a href={`mailto:${settings.corporateEmail}`} className="font-bold text-primary">
+              {settings.corporateEmail}
             </a>
           </li>
         </ul>

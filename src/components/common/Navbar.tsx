@@ -14,6 +14,7 @@ import type { TourPackage } from "@/data/mockData";
 import type { BlogPost } from "@/lib/admin/types";
 import { fuzzySearch, PACKAGE_SEARCH_KEYS } from "@/lib/fuzzySearch";
 import ThemeToggle from "./ThemeToggle";
+import { buildPackageMenu } from "@/lib/packageMenu";
 
 interface Suggestion {
   key: string;
@@ -76,44 +77,6 @@ interface NavbarProps {
   solidAtTop?: boolean;
 }
 
-const PACKAGE_GROUPS = [
-  {
-    heading: "Northeast India",
-    items: [
-      { label: "Assam, Meghalaya & Arunachal", href: "/packages/3-sisters-tour" },
-      { label: "Nagaland, Manipur, Tripura & Mizoram", href: "/packages/4-sisters-tour" },
-      { label: "Sikkim & Darjeeling", href: "/packages/sikkim-darjeeling-6n" },
-      { label: "Sikkim, Lachung & Darjeeling", href: "/packages/sikkim-darjeeling-9n" },
-    ],
-  },
-  {
-    heading: "Domestic",
-    items: [
-      { label: "Andaman Tour", href: "/packages/andaman-tour" },
-      { label: "Andaman with Baratang", href: "/packages/andaman-baratang-tour" },
-      { label: "Ayodhya & Varanasi", href: "/packages/ayodhya-varanasi" },
-      { label: "Kerala & Kanyakumari", href: "/packages/kerala-kanyakumari" },
-      { label: "Rajasthan Marwad", href: "/packages/rajasthan-marwad" },
-      { label: "Sampurna Karnataka", href: "/packages/sampurna-karnataka" },
-      { label: "South India Temple Tour", href: "/packages/south-india-temple-tour" },
-      { label: "Special Kerala", href: "/packages/special-kerala" },
-    ],
-  },
-  {
-    heading: "International",
-    items: [
-      { label: "Bali — Island of Dreams", href: "/packages/bali-island-dreams" },
-      { label: "Amazing Thailand", href: "/packages/amazing-thailand" },
-      { label: "Singapore, Malaysia & Thailand", href: "/packages/singapore-malaysia-thailand" },
-      { label: "Mesmerizing Vietnam", href: "/packages/mesmerizing-vietnam" },
-      { label: "Bhutan Tour", href: "/packages/bhutan-tour" },
-      { label: "Best of Europe", href: "/packages/best-of-europe-2027" },
-      { label: "Japan Autumn Delights", href: "/packages/japan-autumn-delights" },
-      { label: "Scandinavia & Northern Lights", href: "/packages/scandinavia-northern-lights" },
-    ],
-  },
-];
-
 export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forceSolid = false, campaignNavigation = false }) => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -136,6 +99,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
   const openEnquiry = onEnquiryClick || (() => router.push("/contact"));
   const { items: recentSearches, saveRecentSearch, clearRecentSearches } = useRecentSearches();
   const suggestions = useSearchSuggestions(searchQuery);
+  const { items: menuPackages } = useCollection<TourPackage>("packages");
+  const packageGroups = useMemo(() => buildPackageMenu(menuPackages), [menuPackages]);
   const mobileSuggestions = useSearchSuggestions(mobileSearchQuery);
 
   const packagesRef = useRef<HTMLDivElement>(null);
@@ -381,8 +346,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
                     : "pointer-events-none invisible -translate-y-2 opacity-0"
                 }`}
                 >
-                  <div className="grid grid-cols-3 px-7 py-8">
-                    {PACKAGE_GROUPS.map((group, groupIndex) => (
+                  <div className="grid px-7 py-8" style={{ gridTemplateColumns: `repeat(${Math.max(packageGroups.length, 1)}, minmax(0, 1fr))` }}>
+                    {packageGroups.map((group, groupIndex) => (
                       <section
                         key={group.heading}
                         className={`min-w-0 px-7 ${groupIndex === 0 ? "pl-1" : "border-l border-slate-200"}`}
@@ -958,7 +923,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
                 }`}
               >
                 <div className="mx-3 mt-2 rounded-2xl border border-white/10 bg-white/[0.05] px-4 py-4">
-                  {PACKAGE_GROUPS.map((group, groupIndex) => (
+                  {packageGroups.map((group, groupIndex) => (
                     <section
                       key={group.heading}
                       className={groupIndex > 0 ? "mt-5 border-t border-white/10 pt-5" : ""}

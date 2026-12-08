@@ -11,7 +11,8 @@ import { formatMoney, parseMoney } from "@/lib/bookings/pricing";
 import { contactEnquiryHref } from "@/lib/enquiryLink";
 import { packageGroupSize } from "@/lib/packageCategory";
 import { formatPriceText, withTaxMark } from "@/lib/priceLabel";
-import { WHATSAPP_HREF, WHATSAPP_LABEL } from "@/lib/contact";
+import { telHref, useSiteSettings, whatsappHref } from "@/lib/siteSettings";
+import type { SiteSettings } from "@/lib/admin/types";
 
 /**
  * Miles — Bandhan Tours' corner FAQ assistant.
@@ -30,6 +31,7 @@ interface KnowledgeContext {
   packages: TourPackage[];
   posts: BlogPost[];
   destinations: Destination[];
+  settings: SiteSettings;
 }
 
 interface Faq {
@@ -192,17 +194,17 @@ export function validateChatInput(raw: string): ValidatedInput {
   return { text, displayText: text };
 }
 
-function isSafeActionHref(href: string): boolean {
+function isSafeActionHref(href: string, settings: SiteSettings): boolean {
   if (/^\/(?:packages|destinations|blog|book|plan-trip|contact|testimonials|about|mice)(?:[/?#]|$)/.test(href)) return true;
   if (/^\/#(?:departures|packages|testimonials|contact)/.test(href)) return true;
-  if (href === WHATSAPP_HREF) return true;
-  if (href === "tel:+919422332610") return true;
+  if (href === whatsappHref(settings.whatsapp)) return true;
+  if (href === telHref(settings.phone)) return true;
   return false;
 }
 
 /** Catalogue content can be edited in the admin UI. React escapes message
  * text, and this final boundary also caps output and drops any unexpected link. */
-function secureBotResponse(response: BotResponse): BotResponse {
+function secureBotResponse(response: BotResponse, settings: SiteSettings): BotResponse {
   const cleanedText = response.text
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .slice(0, MAX_RESPONSE_LENGTH);
@@ -211,7 +213,7 @@ function secureBotResponse(response: BotResponse): BotResponse {
     ...response,
     text: cleanedText,
     chips: response.chips?.filter((chip) => Object.hasOwn(FAQS, chip)).slice(0, 6),
-    actions: response.actions?.filter((action) => isSafeActionHref(action.href)).slice(0, 3),
+    actions: response.actions?.filter((action) => isSafeActionHref(action.href, settings)).slice(0, 3),
   };
 }
 
@@ -223,8 +225,8 @@ function faqResponse(faq: Faq, ctx: KnowledgeContext): BotResponse {
   const response: BotResponse = { text: resolveAnswer(faq, ctx), chips: faq.followups };
   if (faq.id === "contact") {
     response.actions = [
-      { label: "WhatsApp", href: WHATSAPP_HREF },
-      { label: "Call now", href: "tel:+919422332610" },
+      { label: "WhatsApp", href: whatsappHref(ctx.settings.whatsapp) },
+      { label: "Call now", href: telHref(ctx.settings.phone) },
       { label: "Send an enquiry", href: contactEnquiryHref() },
     ];
   } else if (faq.id === "booking") {
@@ -903,8 +905,8 @@ const FAQS: Record<string, Faq> = {
       "talk to someone",
       "representative",
     ],
-    answer:
-      `You can reach our Thane travel desk directly:\n📞 Phone: +91 94223 32610\n✉️ Email: info@bandhantours.com\n💬 WhatsApp: ${WHATSAPP_LABEL}\n\nTypical enquiry response time is within 24 hours, Mon-Sat 10 AM – 7 PM.`,
+    answer: ({ settings }) =>
+      `You can reach our travel desk directly:\n📞 Phone: ${settings.phone}\n✉️ Email: ${settings.email}\n💬 WhatsApp: ${settings.whatsapp}\n\nTypical enquiry response time is within 24 hours (${settings.officeHours}).`,
     followups: ["hours", "location", "booking"],
   },
   location: {
@@ -925,8 +927,8 @@ const FAQS: Record<string, Faq> = {
       "where to visit",
       "thane address",
     ],
-    answer:
-      "We're based in Thane:\n🏢 226, Lodha Supremus Tower 2, Road No. 22, Wagle Industrial Estate, Thane West, Maharashtra – 400604.\n\nFeel free to visit us during working hours, or connect with us online anytime!",
+    answer: ({ settings }) =>
+      `Our office:\n🏢 ${settings.address}\n\nFeel free to visit us during working hours, or connect with us online anytime!`,
     followups: ["hours", "contact"],
   },
   hours: {
@@ -945,8 +947,8 @@ const FAQS: Record<string, Faq> = {
       "open hours",
       "schedule",
     ],
-    answer:
-      "Our office is open Monday to Saturday, 10:00 AM – 7:00 PM. Enquiries sent online or via WhatsApp are monitored 7 days a week and answered within 24 hours.",
+    answer: ({ settings }) =>
+      `Office hours: ${settings.officeHours}. Enquiries sent online or via WhatsApp are monitored 7 days a week and answered within 24 hours.`,
     followups: ["contact", "location"],
   },
   visa: {
@@ -1864,13 +1866,15 @@ export const Chatbot: React.FC = () => {
   const { items: allPackages } = useCollection<TourPackage>("packages", { enabled: open });
   const { items: allPosts } = useCollection<BlogPost>("blog", { enabled: open });
   const { items: allDestinations } = useCollection<Destination>("destinations", { enabled: open });
+  const settings = useSiteSettings();
   const knowledge: KnowledgeContext = useMemo(
     () => ({
       packages: allPackages.filter((p) => p.status !== "draft"),
       posts: allPosts.filter((p) => p.isPublished),
       destinations: allDestinations.filter((d) => d.status !== "draft"),
+      settings,
     }),
-    [allPackages, allPosts, allDestinations]
+    [allPackages, allPosts, allDestinations, settings]
   );
   const [messages, setMessages] = useState<Message[]>([
     { id: 1, from: "bot", text: GREETING, chips: GREETING_CHIPS },
@@ -2007,7 +2011,7 @@ export const Chatbot: React.FC = () => {
   };
 
   const pushBotReply = (response: BotResponse) => {
-    const securedResponse = secureBotResponse(response);
+    const securedResponse = secureBotResponse(response, settings);
     setTyping(true);
     replyTimer.current = setTimeout(() => {
       replyTimer.current = null;

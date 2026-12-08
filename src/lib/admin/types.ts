@@ -70,7 +70,27 @@ export interface Enquiry {
   createdAt: string; // ISO timestamp
 }
 
+/** Single record (id "site") holding contact details and site-wide copy. */
+export interface SiteSettings {
+  id: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  address: string;
+  officeHours: string;
+  facebookUrl: string;
+  instagramUrl: string;
+  linkedinUrl: string;
+  footerAbout: string;
+  footerNewsletter: string;
+  corporateName: string;
+  corporateRole: string;
+  corporatePhone: string;
+  corporateEmail: string;
+}
+
 export type CollectionKey =
+  | "settings"
   | "destinations"
   | "packages"
   | "testimonials"

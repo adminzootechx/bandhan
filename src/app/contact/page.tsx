@@ -8,7 +8,7 @@ import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import PageShell from "@/components/ui/PageShell";
 import PageHero from "@/components/ui/PageHero";
 import { submitEnquiry } from "@/lib/admin/store";
-import { WHATSAPP_HREF } from "@/lib/contact";
+import { mapEmbedSrc, telHref, useSiteSettings, whatsappHref } from "@/lib/siteSettings";
 
 const bentoIcon = (
   path: React.ReactNode,
@@ -20,6 +20,8 @@ const bentoIcon = (
 );
 
 function ContactContent() {
+  const settings = useSiteSettings();
+  const WHATSAPP_HREF = whatsappHref(settings.whatsapp);
   const searchParams = useSearchParams();
   const [formData, setFormData] = useState({
     name: "",
@@ -160,21 +162,21 @@ function ContactContent() {
                   <h3 className="mt-8 font-heading text-2xl font-bold sm:text-3xl">Choose how we talk.</h3>
                   <div className="mt-7 divide-y divide-slate-200 border-y border-slate-200">
                     <a href={WHATSAPP_HREF} target="_blank" rel="noreferrer" className="group flex items-center justify-between gap-4 py-5"><div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">Fastest</span><p className="mt-1 text-lg font-bold">WhatsApp our team</p></div><span className="text-2xl text-accent transition-transform group-hover:translate-x-1">→</span></a>
-                    <a href="tel:+919422332610" className="group flex items-center justify-between gap-4 py-5"><div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-light">Speak directly</span><p className="mt-1 text-lg font-bold">+91 94223 32610</p></div><span className="text-2xl text-accent transition-transform group-hover:translate-x-1">→</span></a>
-                    <a href="mailto:info@bandhantours.com" className="group flex items-center justify-between gap-4 py-5"><div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-light">Write to us</span><p className="mt-1 text-lg font-bold">info@bandhantours.com</p></div><span className="text-2xl text-accent transition-transform group-hover:translate-x-1">→</span></a>
+                    <a href={telHref(settings.phone)} className="group flex items-center justify-between gap-4 py-5"><div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-light">Speak directly</span><p className="mt-1 text-lg font-bold">{settings.phone}</p></div><span className="text-2xl text-accent transition-transform group-hover:translate-x-1">→</span></a>
+                    <a href={`mailto:${settings.email}`} className="group flex items-center justify-between gap-4 py-5"><div><span className="text-[10px] font-bold uppercase tracking-[0.2em] text-foreground-light">Write to us</span><p className="mt-1 break-all text-lg font-bold">{settings.email}</p></div><span className="text-2xl text-accent transition-transform group-hover:translate-x-1">→</span></a>
                   </div>
                 </div>
-                <p className="mt-8 text-sm text-foreground-muted">Monday–Saturday · 10:00 am–7:00 pm IST</p>
+                <p className="mt-8 text-sm text-foreground-muted">{settings.officeHours}</p>
               </div>
             </ScrollReveal>
 
             <ScrollReveal delay={100}>
               <div className="relative min-h-[420px] overflow-hidden border border-slate-200 bg-sand sm:min-h-[520px]">
-                <iframe title="Bandhan Tours Office Location" src="https://www.google.com/maps?q=226%2C%20Lodha%20Supremus%20Tower%202%2C%20Road%20No.%2022%2C%20Wagle%20Industrial%20Estate%2C%20Thane%20West%2C%20Maharashtra%20400604&output=embed" className="absolute inset-0 h-full w-full border-0 grayscale-[0.15]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
+                <iframe title="Bandhan Tours Office Location" src={mapEmbedSrc(settings.address)} className="absolute inset-0 h-full w-full border-0 grayscale-[0.15]" loading="lazy" referrerPolicy="no-referrer-when-downgrade" />
                 <div className="absolute bottom-0 right-0 w-[calc(100%-2rem)] border-l-4 border-gold bg-primary p-5 shadow-2xl sm:w-[72%] sm:p-6">
                   <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold">Bandhan Tours · Thane</span>
-                  <p className="mt-2 max-w-xl font-heading text-lg font-bold leading-snug text-white sm:text-xl">226, Lodha Supremus Tower 2, Road No. 22<br />Wagle Industrial Estate, Thane West – 400604</p>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Lodha+Supremus+Tower+2+Wagle+Industrial+Estate+Thane+West+400604" target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-bold text-gold hover:text-white">Open directions →</a>
+                  <p className="mt-2 max-w-xl font-heading text-lg font-bold leading-snug text-white sm:text-xl">{settings.address}</p>
+                  <a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address)}`} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-bold text-gold hover:text-white">Open directions →</a>
                 </div>
               </div>
             </ScrollReveal>
