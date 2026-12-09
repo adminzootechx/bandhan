@@ -3,6 +3,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import Hero from "@/components/home/Hero";
+import DeparturesSlider from "@/components/home/DeparturesSlider";
 import PopularDestinations from "@/components/home/PopularDestinations";
 import FeaturedPackages from "@/components/home/FeaturedPackages";
 import WhyChooseUs from "@/components/home/WhyChooseUs";
@@ -37,6 +38,7 @@ export default function Home() {
         onSearchSubmit={handleSearch}
         onPlanTripClick={() => router.push("/plan-a-custom-trip")}
       />
+      <DeparturesSlider />
       <PopularDestinations />
       <FeaturedPackages />
       <WhyChooseUs />

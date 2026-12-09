@@ -1,4 +1,10 @@
 export const homeDefaults = {
+  departures: {
+    badge: "Travel together",
+    title: "Upcoming group departures",
+    description: "Fixed-date group tours with live seat counts. Pick a departure and book your seats.",
+    linkLabel: "View all departures",
+  },
   destinations: {
     badge: "Where to go",
     title: "Destinations travellers return to",

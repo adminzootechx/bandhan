@@ -103,6 +103,8 @@ interface DepartureCardsProps {
   /** Published tours, used for each departure's cover photo. */
   packages: TourPackage[];
   className?: string;
+  /** Extra classes for each card's wrapper, e.g. fixed widths inside a slider. */
+  itemClassName?: string;
 }
 
 /** Group departure cards with live seat counts and a booking modal. Shared by the home page and /departures. */
@@ -110,6 +112,7 @@ export const DepartureCards: React.FC<DepartureCardsProps> = ({
   departures,
   packages,
   className = "grid gap-5 md:grid-cols-2 xl:grid-cols-4",
+  itemClassName,
 }) => {
   const [selected, setSelected] = useState<GroupDeparture | null>(null);
 
@@ -132,7 +135,7 @@ export const DepartureCards: React.FC<DepartureCardsProps> = ({
           const status = statusStyles[urgency?.status ?? departure.status];
 
           return (
-            <StaggerItem key={departure.id} as="article" y={28}>
+            <StaggerItem key={departure.id} as="article" y={28} className={itemClassName}>
               <div className="group flex h-full flex-col overflow-hidden rounded-lg border border-primary/10 bg-white transition-colors hover:border-primary/25">
                 <div className="relative h-44 overflow-hidden bg-primary sm:h-48">
                   <Image
