@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import HeroCarousel from "./HeroCarousel";
-import { ArrowRight, MapPin, Search } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Search } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ParallaxBand } from "@/components/ui/ParallaxBand";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
@@ -11,6 +11,7 @@ import { useRecentSearches } from "@/lib/recentSearches";
 import { useCollection } from "@/lib/admin/store";
 import { fuzzySearch, PACKAGE_SEARCH_KEYS } from "@/lib/fuzzySearch";
 import { PlaceSearchInput } from "@/components/ui/PlaceSearchInput";
+import { packageFitsMonth, travelMonthOptions } from "@/lib/tripSearch";
 import type { Destination, TourPackage } from "@/data/mockData";
 import type { Banner } from "@/lib/admin/types";
 
@@ -21,6 +22,8 @@ interface HeroProps {
 
 export const Hero: React.FC<HeroProps> = ({ onSearchSubmit, onPlanTripClick }) => {
   const [destination, setDestination] = useState("");
+  const [departureMonth, setDepartureMonth] = useState("");
+  const monthOptions = useMemo(() => travelMonthOptions(), []);
   const [searchError, setSearchError] = useState("");
   const { saveRecentSearch } = useRecentSearches();
   const { items: packages } = useCollection<TourPackage>("packages");
@@ -36,25 +39,34 @@ export const Hero: React.FC<HeroProps> = ({ onSearchSubmit, onPlanTripClick }) =
 
   const runSearch = (text: string) => {
     const query = text.trim();
+    const catalogueHref = (search?: string) => {
+      const params = new URLSearchParams();
+      if (search) params.set("search", search);
+      if (departureMonth) params.set("month", departureMonth);
+      const qs = params.toString();
+      return qs ? `/packages?${qs}` : "/packages";
+    };
     if (!query) {
       setSearchError("");
-      onSearchSubmit("/packages");
+      onSearchSubmit(catalogueHref());
       return;
     }
     saveRecentSearch({ label: query, destination: query });
 
-    const matches = fuzzySearch(packages.filter((pkg) => pkg.status !== "draft"), query, PACKAGE_SEARCH_KEYS);
+    const matches = fuzzySearch(packages.filter((pkg) => pkg.status !== "draft"), query, PACKAGE_SEARCH_KEYS)
+      .filter((pkg) => packageFitsMonth(pkg, departureMonth));
 
     // One confident match goes straight to that tour; anything broader lands
-    // on the packages page with the search still applied and adjustable.
-    if (matches.length === 1) {
+    // on the packages page with the search (and departure month) still
+    // applied and adjustable.
+    if (matches.length === 1 && !departureMonth) {
       setSearchError("");
       onSearchSubmit(`/packages/${encodeURIComponent(matches[0].id)}`);
       return;
     }
-    if (matches.length > 1) {
+    if (matches.length >= 1) {
       setSearchError("");
-      onSearchSubmit(`/packages?${new URLSearchParams({ search: query })}`);
+      onSearchSubmit(catalogueHref(query));
       return;
     }
 
@@ -86,10 +98,10 @@ export const Hero: React.FC<HeroProps> = ({ onSearchSubmit, onPlanTripClick }) =
         role="search"
         aria-label="Find a holiday"
         className={isJapanBanner
-          ? "flex items-center gap-3 rounded-2xl border border-navy/15 bg-white p-3 shadow-[0_12px_40px_-18px_rgba(16,37,68,0.24)] transition-[border-color,box-shadow] duration-300 focus-within:border-navy/40 focus-within:shadow-[0_14px_46px_-16px_rgba(16,37,68,0.2)] sm:gap-5 sm:p-3.5 sm:pl-5"
+          ? "flex flex-wrap items-center gap-3 rounded-2xl border border-navy/15 bg-white p-3 shadow-[0_12px_40px_-18px_rgba(16,37,68,0.24)] transition-[border-color,box-shadow] duration-300 focus-within:border-navy/40 focus-within:shadow-[0_14px_46px_-16px_rgba(16,37,68,0.2)] sm:flex-nowrap sm:gap-5 sm:p-3.5 sm:pl-5"
           : "flex flex-col gap-3 rounded-xl bg-white p-3 shadow-[0_18px_50px_-20px_rgba(3,12,23,0.65)] sm:flex-row sm:items-center sm:p-4"}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className={`flex min-w-0 flex-1 items-center gap-3 ${isJapanBanner ? "basis-full sm:basis-auto" : ""}`}>
           <span className={`shrink-0 items-center justify-center ${isJapanBanner ? "hidden size-11 rounded-full bg-navy/5 text-navy dark:bg-white/10 dark:text-slate-200 sm:flex" : "flex size-10 text-accent"}`}>
             <MapPin size={20} strokeWidth={1.7} aria-hidden="true" />
           </span>
@@ -108,6 +120,29 @@ export const Hero: React.FC<HeroProps> = ({ onSearchSubmit, onPlanTripClick }) =
               placeholder={isJapanBanner ? "Search destinations" : "e.g. Kashmir, Munnar, Bali, Europe"}
               className="h-7 w-full border-0 bg-transparent text-base font-medium text-primary outline-none placeholder:font-normal placeholder:text-primary/45"
             />
+          </div>
+        </div>
+        <div className={`flex min-w-0 flex-1 items-center gap-3 sm:max-w-[250px] sm:flex-none sm:border-l sm:pl-5 ${isJapanBanner ? "border-navy/10" : "border-primary/10"}`}>
+          <span className={`shrink-0 items-center justify-center ${isJapanBanner ? "hidden size-11 rounded-full bg-navy/5 text-navy dark:bg-white/10 dark:text-slate-200 sm:flex" : "flex size-10 text-accent"}`}>
+            <CalendarDays size={20} strokeWidth={1.7} aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1 px-1 py-1">
+            <label htmlFor="hero-departure" className="mb-1 block text-[9px] font-bold uppercase tracking-[0.14em] text-primary/50 sm:text-[10px]">
+              Departure
+            </label>
+            <select
+              id="hero-departure"
+              value={departureMonth}
+              onChange={(event) => setDepartureMonth(event.target.value)}
+              className={`h-7 w-full cursor-pointer border-0 bg-transparent text-base outline-none ${departureMonth ? "font-medium text-primary" : "text-primary/45"}`}
+            >
+              <option value="" className="text-primary">Any month</option>
+              {monthOptions.map((option) => (
+                <option key={option.value} value={option.value} className="text-primary">
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
         <PrimaryButton

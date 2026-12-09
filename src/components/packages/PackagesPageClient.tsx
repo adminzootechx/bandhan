@@ -31,10 +31,9 @@ import {
 import {
   BUDGET_RANGES,
   DURATION_RANGES,
-  bestTimeCoversMonth,
   budgetRange,
   durationRange,
-  monthNumber,
+  packageFitsMonth,
   parseDurationDays,
   parsePrice,
   resolveTravelMonth,
@@ -114,7 +113,6 @@ export const PackagesPageClient: React.FC = () => {
 
   const withinBudget = budgetRange(budget).test;
   const withinDuration = durationRange(duration).test;
-  const monthFilter = monthNumber(month);
 
   const searchedPackages = fuzzySearch(packages, query, PACKAGE_SEARCH_KEYS);
 
@@ -126,7 +124,7 @@ export const PackagesPageClient: React.FC = () => {
     .filter((pkg) => !featuredOnly || Boolean(pkg.isPopular))
     .filter((pkg) => withinBudget(parsePrice(pkg.price)))
     .filter((pkg) => withinDuration(parseDurationDays(pkg.duration)))
-    .filter((pkg) => bestTimeCoversMonth(pkg.bestTime, monthFilter));
+    .filter((pkg) => packageFitsMonth(pkg, month));
 
   return (
     <PageShell tone="sand" className="package-catalogue" onEnquiryClick={() => handleEnquire("")}>

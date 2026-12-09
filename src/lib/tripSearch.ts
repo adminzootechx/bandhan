@@ -145,3 +145,17 @@ export function bestTimeCoversMonth(bestTime: string | undefined, month: number)
     ? month >= start && month <= end
     : month >= start || month <= end;
 }
+
+/**
+ * Whether a package suits a travel month ("2026-10"): a fixed departure in that
+ * month, or a best-time season that covers it. No month means no filter.
+ */
+export function packageFitsMonth(
+  pkg: { bestTime?: string; departureDates?: { startDate: string }[] },
+  monthValue: string
+): boolean {
+  const month = monthNumber(monthValue);
+  if (!month) return true;
+  if (pkg.departureDates?.some((date) => date.startDate?.startsWith(monthValue))) return true;
+  return bestTimeCoversMonth(pkg.bestTime, month);
+}
