@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { getSessionUserId } from "@/lib/auth/session";
 import { actorCanViewBooking, getActor } from "@/lib/bookings/authz";
 import { getBookingById } from "@/lib/bookings/db";
@@ -11,6 +12,7 @@ interface RouteParams {
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
+  await loadCompanyContact();
   const { id } = await params;
   const booking = await getBookingById(id);
   if (!booking) {

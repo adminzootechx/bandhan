@@ -9,8 +9,8 @@ type DepartureFilter = "all" | "mumbai" | "joining-leaving";
 
 const filters: { value: DepartureFilter; label: string }[] = [
   { value: "all", label: "All departures" },
-  { value: "mumbai", label: "Mumbai" },
-  { value: "joining-leaving", label: "Joining / Leaving" },
+  { value: "mumbai", label: "With flights (Mumbai – Mumbai)" },
+  { value: "joining-leaving", label: "Without flights (Joining / Leaving)" },
 ];
 
 const fareFormat = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
@@ -87,8 +87,8 @@ export default function PackageDepartureDates({ packageId, dates, basePrice }: {
                     {soldOut ? <span className="block bg-slate-300 py-0.5 text-[9px] font-bold uppercase text-slate-700">Sold out</span> : null}
                   </>;
                   return <div key={date.startDate} className="w-[78px] text-center">
-                    {soldOut ? <div aria-label={`${formatPackageDate(date)} sold out`} className="relative overflow-visible rounded border border-slate-200 opacity-65">{card}</div> : <Link aria-label={`Book this date: ${formatPackageDate(date)}`} title={formatPackageDate(date)} href={packageDateBookingHref(packageId, date.startDate)} className={`relative block rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${lowest ? "border-green-600" : date.seatsLeft !== undefined && date.seatsLeft > 0 ? "border-red-400 hover:border-red-600" : "border-slate-300 hover:border-blue-700"}`}>{card}</Link>}
-                    {date.note ? <p className={`mt-1 text-[10px] leading-3 ${date.highlight === "celebration" ? "text-violet-700" : lowest ? "text-green-700" : "text-blue-800"}`}>{date.note}</p> : date.departureType === "joining-leaving" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">Joining / Leaving</p> : null}
+                    {soldOut ? <div aria-label={`${formatPackageDate(date)} sold out`} className="relative overflow-visible rounded border border-slate-200 opacity-65">{card}</div> : <Link aria-label={`Book this date: ${formatPackageDate(date)}`} title={formatPackageDate(date)} href={packageDateBookingHref(packageId, date.startDate, date.departureType)} className={`relative block rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${lowest ? "border-green-600" : date.seatsLeft !== undefined && date.seatsLeft > 0 ? "border-red-400 hover:border-red-600" : "border-slate-300 hover:border-blue-700"}`}>{card}</Link>}
+                    {date.note ? <p className={`mt-1 text-[10px] leading-3 ${date.highlight === "celebration" ? "text-violet-700" : lowest ? "text-green-700" : "text-blue-800"}`}>{date.note}</p> : date.departureType === "joining-leaving" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">Without flights</p> : date.departureType === "mumbai" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">With flights</p> : null}
                   </div>;
                 })}
               </div>

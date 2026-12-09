@@ -26,6 +26,7 @@ const defaultBanners: Banner[] = [
 
 export const contentSeeds: Record<CollectionKey, WithId[]> = {
   settings: [DEFAULT_SITE_SETTINGS],
+  pages: [],
   destinations,
   packages: featuredPackages,
   testimonials: testimonialData.map((item) => ({

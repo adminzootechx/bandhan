@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageContent } from "@/lib/pageContent/client";
 import React from "react";
 import { Container } from "@/components/ui/Container";
 import { SectionTitle } from "@/components/ui/SectionTitle";
@@ -8,6 +9,7 @@ import type { WhyChooseItem } from "@/data/mockData";
 import { useCollection } from "@/lib/admin/store";
 
 export const WhyChooseUs: React.FC = () => {
+  const c = usePageContent("home").whyChooseUs;
   const { items: whyChooseUs } = useCollection<WhyChooseItem>("features");
   // Render custom icons based on name
   const renderIcon = (name: string) => {
@@ -56,21 +58,21 @@ export const WhyChooseUs: React.FC = () => {
           <div>
             <SectionTitle
               align="left"
-              badge="Why Bandhan"
-              title="Good planning should feel invisible"
-              description="We take care of the decisions that make a trip work: sensible routes, reliable stays, clear pricing, and help when you need it."
+              badge={c.badge}
+              title={c.title}
+              description={c.description}
               className="max-w-xl"
             />
             <div className="mt-8 flex items-center gap-7 border-t border-primary/10 pt-6">
-              <div>
-                <span className="font-heading text-3xl font-bold text-primary">15+</span>
-                <span className="mt-1 block text-xs text-foreground-muted">years planning travel</span>
-              </div>
-              <div className="h-10 w-px bg-primary/10" />
-              <div>
-                <span className="font-heading text-3xl font-bold text-primary">120+</span>
-                <span className="mt-1 block text-xs text-foreground-muted">destinations covered</span>
-              </div>
+              {c.stats.map((stat, index) => (
+                <React.Fragment key={index}>
+                  {index > 0 && <div className="h-10 w-px bg-primary/10" />}
+                  <div>
+                    <span className="font-heading text-3xl font-bold text-primary">{stat.value}</span>
+                    <span className="mt-1 block text-xs text-foreground-muted">{stat.label}</span>
+                  </div>
+                </React.Fragment>
+              ))}
             </div>
           </div>
 

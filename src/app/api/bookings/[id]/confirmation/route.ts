@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { isDbConfigured } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth/session";
 import { actorCanViewBooking, getActor } from "@/lib/bookings/authz";
@@ -28,6 +29,7 @@ interface RouteParams {
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
+  await loadCompanyContact();
   if (!isDbConfigured()) {
     return NextResponse.json({ ok: false, error: "Not available." }, { status: 503 });
   }

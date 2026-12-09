@@ -5,6 +5,7 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BedDouble, Briefcase, CalendarDays, Check, CircleDollarSign, MapPinned, Sparkles, Users } from "lucide-react";
 import Counter from "@/components/booking/Counter";
+import FlightChoice from "@/components/booking/FlightChoice";
 import { CheckRow, Field, Select, fieldClass } from "@/components/booking/fields";
 import { useCollection } from "@/lib/admin/store";
 import type { Destination, TourPackage } from "@/data/mockData";
@@ -18,6 +19,7 @@ import {
   totalTravellers,
   type BookingPackageSnapshot,
   type BookingSource,
+  type FlightOption,
   type RoomConfiguration,
   type SelectedAddon,
   type TravellerBreakdown,
@@ -63,6 +65,7 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
     tripleRooms: 0,
   });
   const [addonIds, setAddonIds] = useState<string[]>([]);
+  const [flights, setFlights] = useState<FlightOption>("without");
   const [travellerNames, setTravellerNames] = useState("");
   const [specialRequirements, setSpecialRequirements] = useState("");
   const [budget, setBudget] = useState("");
@@ -148,6 +151,7 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
     pricing,
     addons: selectedAddons,
     indicative: true,
+    flights,
   });
   const travellerCount = totalTravellers(travellers);
   const roomCount = rooms.singleRooms + rooms.doubleRooms + rooms.tripleRooms;
@@ -506,6 +510,16 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
                   />
                 </Field>
               ) : null}
+            </div>
+
+            <div className="mt-7 border-t border-primary/10 pt-6">
+              <h3 className="mb-3 font-heading text-sm font-bold text-primary">Flights</h3>
+              <FlightChoice
+                value={flights}
+                onChange={setFlights}
+                pricing={pricing}
+                startingPoint={snapshot.startingPoint}
+              />
             </div>
 
             {pricing.addons.length > 0 ? (

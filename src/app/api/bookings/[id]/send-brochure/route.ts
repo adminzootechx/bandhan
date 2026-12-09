@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { getSessionUserId } from "@/lib/auth/session";
 import { actorCanManageBooking, getActor } from "@/lib/bookings/authz";
 import {
@@ -29,6 +30,7 @@ interface DeliveryBody {
 }
 
 export async function POST(request: Request, { params }: RouteParams) {
+  await loadCompanyContact();
   const { id } = await params;
   const booking = await getBookingById(id);
   if (!booking) {

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { getSessionUserId } from "@/lib/auth/session";
 import { actorCanViewBooking, getActor } from "@/lib/bookings/authz";
 import { getBookingById } from "@/lib/bookings/db";
@@ -13,6 +14,7 @@ const TYPES = ["invoice", "receipt", "itinerary", "voucher"] as const;
 type GeneratedDocumentType = (typeof TYPES)[number];
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string; type: string }> }) {
+  await loadCompanyContact();
   const { id, type: requestedType } = await params;
   if (!TYPES.includes(requestedType as GeneratedDocumentType)) {
     return NextResponse.json({ ok: false, error: "Unknown document type." }, { status: 404 });

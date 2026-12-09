@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageContent } from "@/lib/pageContent/client";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
@@ -13,6 +14,7 @@ import { PackageCard } from "@/components/home/FeaturedPackages";
 import type { GroupDeparture } from "@/lib/departures/types";
 
 export const GroupDepartures: React.FC = () => {
+  const c = usePageContent("home").groupTours;
   const { items: packages } = useCollection<TourPackage>("packages");
   const [travelStyle, setTravelStyle] = useState<TravelStyleFilter>("group");
   const [visibleCount, setVisibleCount] = useState(6);
@@ -43,9 +45,9 @@ export const GroupDepartures: React.FC = () => {
         <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <SectionTitle
             align="left"
-            badge="Travel together"
-            title="Group Tours"
-            description="Explore group tours, customizable holidays, seasonal journeys, and special departures. Choose a journey style below."
+            badge={c.badge}
+            title={c.title}
+            description={c.description}
             className="max-w-3xl"
           />
           <div className="hidden items-center gap-3 border-l border-primary/15 pl-5 text-primary lg:flex">
@@ -53,8 +55,8 @@ export const GroupDepartures: React.FC = () => {
               <CheckCircle2 size={20} strokeWidth={2.25} />
             </span>
             <div>
-              <p className="text-sm font-bold">Expert-led group tours</p>
-              <p className="text-xs text-foreground-muted">Everything planned, just show up</p>
+              <p className="text-sm font-bold">{c.noteTitle}</p>
+              <p className="text-xs text-foreground-muted">{c.noteCopy}</p>
             </div>
           </div>
         </div>

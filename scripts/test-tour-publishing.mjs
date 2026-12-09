@@ -119,6 +119,7 @@ test("homepage journey filters change cards in place, filter before the cutoff, 
   const passthrough = ({ children }) => children;
   const PackageCard = () => null;
   const { default: GroupDepartures } = load("src/components/home/GroupDepartures.tsx", {
+    "@/lib/pageContent/client": { usePageContent: () => ({ groupTours: load("src/lib/pageContent/home.ts").homeDefaults.groupTours }) },
     react: { ...React, useEffect: () => {}, useState: (initial) => {
       const index = cursor++;
       if (!(index in state)) state[index] = initial;
@@ -474,4 +475,15 @@ test("the header package menu keeps its original entries and follows admin overr
   assert.deepEqual(groups, [{ heading: "Domestic", items: [{ label: "Goa", href: "/packages/new-goa" }] }]);
   groups = plain(menu.buildPackageMenu([{ ...sikkim, menuSection: "International" }]));
   assert.equal(groups[0].heading, "International");
+});
+
+test("page content falls back to the original copy and follows saved lists", () => {
+  const { mergePageContent } = load("src/lib/pageContent/merge.ts");
+  const defaults = { title: "Original", stats: [{ value: "15+", label: "years" }], tags: ["a", "b"] };
+  assert.deepEqual(plain(mergePageContent(defaults, undefined)), defaults);
+  assert.deepEqual(plain(mergePageContent(defaults, { title: "  ", unknown: "x" })), defaults);
+  assert.deepEqual(
+    plain(mergePageContent(defaults, { title: "New", stats: [{ value: "20+" }, { value: "3", label: "offices" }], tags: ["c"] })),
+    { title: "New", stats: [{ value: "20+", label: "years" }, { value: "3", label: "offices" }], tags: ["c"] }
+  );
 });

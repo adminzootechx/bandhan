@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { buildBookingConfirmationDocument } from "@/lib/documents/bookingConfirmation";
 import { renderBookingConfirmationPdf } from "@/lib/documents/bookingConfirmationPdf";
 import type { BookingConfirmationInput } from "@/lib/documents/bookingConfirmation";
@@ -34,6 +35,7 @@ const SAMPLE: BookingConfirmationInput = {
 };
 
 export async function GET(request: Request) {
+  await loadCompanyContact();
   if (process.env.NODE_ENV === "production") {
     return new NextResponse("Not found", { status: 404 });
   }

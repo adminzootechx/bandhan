@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageContent } from "@/lib/pageContent/client";
 import React, { useState } from "react";
 import Image from "@/components/ui/SiteImage";
 import { Expand } from "lucide-react";
@@ -11,6 +12,7 @@ import type { GalleryItem } from "@/data/mockData";
 import { useCollection } from "@/lib/admin/store";
 
 export const TravelGallery: React.FC = () => {
+  const c = usePageContent("home").gallery;
   const { items: galleryImages } = useCollection<GalleryItem>("gallery");
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -26,9 +28,9 @@ export const TravelGallery: React.FC = () => {
         <div className="mb-10 max-w-2xl">
           <SectionTitle
             align="left"
-            badge="From the road"
-            title="A glimpse of the journey"
-            description="Real places, small moments, and the views that stay with you after the trip ends."
+            badge={c.badge}
+            title={c.title}
+            description={c.description}
           />
         </div>
 

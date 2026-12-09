@@ -1,5 +1,5 @@
 import type { Booking } from "@/lib/bookings/types";
-import { formatMoney } from "@/lib/bookings/pricing";
+import { flightSuffix, formatMoney } from "@/lib/bookings/pricing";
 import { COMPANY } from "@/lib/email/company";
 import {
   formatProposalDate,
@@ -102,7 +102,7 @@ export async function renderQuotationBrochurePdf(booking: Booking): Promise<Uint
 
   const detailCards: Array<[string, string]> = [
     ["Destination", snapshot.destination],
-    ["Starts from", booking.departure_city || snapshot.startingPoint || "To be confirmed"],
+    ["Starts from", `${booking.departure_city || snapshot.startingPoint || "To be confirmed"}${flightSuffix(booking.pricing_snapshot)}`],
     ["Best time", snapshot.bestTime || "Year-round"],
     ["Your party", `${totalTravellers} guest${totalTravellers === 1 ? "" : "s"}`],
   ];

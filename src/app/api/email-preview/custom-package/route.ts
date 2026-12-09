@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { buildCustomPackageEmail } from "@/lib/email/customPackageEmail";
 
 /**
@@ -6,7 +7,8 @@ import { buildCustomPackageEmail } from "@/lib/email/customPackageEmail";
  * /api/email-preview/custom-package in the browser to see the rendered HTML,
  * or add ?format=text for the plain-text fallback. Disabled in production.
  */
-export function GET(request: Request) {
+export async function GET(request: Request) {
+  await loadCompanyContact();
   if (process.env.NODE_ENV === "production") {
     return new NextResponse("Not found", { status: 404 });
   }

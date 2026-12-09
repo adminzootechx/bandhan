@@ -38,8 +38,30 @@ export interface QuoteLineItem {
   amount: number;
 }
 
+/** Whether the package is booked with return flights or land-only (joining / leaving). */
+export type FlightOption = "with" | "without";
+
+export const DEFAULT_FLIGHT_FROM = "Mumbai";
+
+export function parseFlightOption(value?: string | null): FlightOption {
+  return value === "with" ? "with" : "without";
+}
+
+export function flightOptionLabel(option: FlightOption | undefined, from?: string): string {
+  if (option === "with") return `With flights (ex-${from?.trim() || DEFAULT_FLIGHT_FROM})`;
+  return "Without flights (joining / leaving)";
+}
+
+/** " · with flights" / " · without flights" for trip summaries; empty for older bookings. */
+export function flightSuffix(snapshot?: Pick<QuoteSnapshot, "flights"> | null): string {
+  if (snapshot?.flights === "with") return " · with flights";
+  if (snapshot?.flights === "without") return " · without flights";
+  return "";
+}
+
 export interface QuoteSnapshot {
   currency: "INR";
+  flights?: FlightOption;
   lineItems: QuoteLineItem[];
   subtotal: number;
   total: number;
@@ -127,6 +149,9 @@ export function pricingForStartingPrice(
     depositPercent: configured?.depositPercent || 25,
     quoteValidityDays: configured?.quoteValidityDays || 7,
     addons: configured?.addons?.length ? configured.addons : DEFAULT_ADDONS,
+    flightPrice: Math.max(0, Number(configured?.flightPrice) || 0),
+    flightInfantPrice: Math.max(0, Number(configured?.flightInfantPrice) || 0),
+    flightFrom: configured?.flightFrom?.trim() || DEFAULT_FLIGHT_FROM,
   };
 }
 
@@ -136,8 +161,9 @@ export function calculateQuote(input: {
   pricing: PackagePricing;
   addons: SelectedAddon[];
   indicative?: boolean;
+  flights?: FlightOption;
 }): QuoteSnapshot {
-  const { travellers, rooms, pricing, addons } = input;
+  const { travellers, rooms, pricing, addons, flights } = input;
   const lines: QuoteLineItem[] = [];
   const addLine = (key: string, label: string, quantity: number, unitPrice: number) => {
     if (quantity <= 0 || unitPrice < 0) return;
@@ -164,6 +190,22 @@ export function calculateQuote(input: {
     rooms.singleRooms,
     pricing.singleRoomSupplement
   );
+  if (flights === "with") {
+    const from = pricing.flightFrom?.trim() || DEFAULT_FLIGHT_FROM;
+    const flightPrice = pricing.flightPrice || 0;
+    const infantFlightPrice = pricing.flightInfantPrice || 0;
+    if (flightPrice > 0) {
+      addLine(
+        "flights",
+        `Return flights ex-${from}`,
+        travellers.adults + travellers.childrenWithBed + travellers.childrenWithoutBed,
+        flightPrice
+      );
+    }
+    if (infantFlightPrice > 0) {
+      addLine("flights-infants", `Return flights ex-${from} - infant`, travellers.infants, infantFlightPrice);
+    }
+  }
   for (const addon of addons) {
     addLine(`addon-${addon.id}`, addon.title, addon.quantity, addon.unitPrice);
   }
@@ -175,6 +217,7 @@ export function calculateQuote(input: {
 
   return {
     currency: "INR",
+    ...(flights ? { flights } : {}),
     lineItems: lines,
     subtotal,
     total,

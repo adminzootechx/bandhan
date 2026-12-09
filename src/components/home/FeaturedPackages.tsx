@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageContent } from "@/lib/pageContent/client";
 import React, { useState } from "react";
 import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
@@ -37,6 +38,7 @@ export function PackageCard({ pkg, layout = "standard" }: { pkg: TourPackage; la
 }
 
 export const FeaturedPackages: React.FC = () => {
+  const c = usePageContent("home").packages;
   const { items: packages } = useCollection<TourPackage>("packages");
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
   const visiblePackages = homepageCuratedPackages(packages, activeTab);
@@ -48,7 +50,7 @@ export const FeaturedPackages: React.FC = () => {
     <section id="international-tours" className="relative z-10 bg-sand-light py-16 sm:py-24">
       <Container>
         <div className="flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
-          <SectionTitle align="left" badge="Curated trips" title="A few good places to start" description="Choose a destination and shape the dates, stays, and pace around you. For a shared journey, explore our Group Tours below." />
+          <SectionTitle align="left" badge={c.badge} title={c.title} description={c.description} />
           <div className="flex max-w-full gap-1 overflow-x-auto rounded-lg border border-primary/10 bg-white p-1" role="tablist" aria-label="Package categories">
             {curatedTabs.map((tab) => (
               <button key={tab.key} type="button" role="tab" aria-selected={activeTab === tab.key} onClick={() => setActiveTab(tab.key)} className={`shrink-0 rounded-md px-3.5 py-2.5 text-xs font-bold transition-colors ${activeTab === tab.key ? "bg-primary text-white" : "text-foreground-muted hover:bg-sand hover:text-primary"}`}>
@@ -67,7 +69,7 @@ export const FeaturedPackages: React.FC = () => {
         )}
 
         <div className="mt-8">
-          <Link href="/packages" className="inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white">Browse all packages <ArrowRight size={16} /></Link>
+          <Link href="/packages" className="inline-flex items-center gap-2 rounded-lg border border-primary px-5 py-3 text-sm font-bold text-primary transition-colors hover:bg-primary hover:text-white">{c.linkLabel} <ArrowRight size={16} /></Link>
         </div>
       </Container>
     </section>

@@ -69,8 +69,11 @@ export function formatPackageDate(date: PackageDepartureDate) {
     : format(date.startDate);
 }
 
-export function packageDateBookingHref(packageId: string, startDate: string) {
-  return `/book?${new URLSearchParams({ type: "package", id: packageId, date: startDate })}`;
+export function packageDateBookingHref(packageId: string, startDate: string, departureType?: PackageDepartureDate["departureType"]) {
+  const params = new URLSearchParams({ type: "package", id: packageId, date: startDate });
+  if (departureType === "mumbai") params.set("flights", "with");
+  if (departureType === "joining-leaving") params.set("flights", "without");
+  return `/book?${params}`;
 }
 
 export function initialBookingDate(date: string | null, month: string | null) {

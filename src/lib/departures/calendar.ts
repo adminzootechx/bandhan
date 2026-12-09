@@ -136,10 +136,10 @@ export function buildCalendar(
       duration: pkg.duration.trim(),
       destination: packageDestinationLabel(pkg),
       collection: pkg.category || UNMATCHED_COLLECTION,
-      dates: dates.map(({ startDate, endDate }) => ({
+      dates: dates.map(({ startDate, endDate, departureType }) => ({
         date: startDate,
         ...(endDate ? { endDate } : {}),
-        href: packageDateBookingHref(pkg.id, startDate),
+        href: packageDateBookingHref(pkg.id, startDate, departureType),
       })),
     });
   }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import type { Booking } from "@/lib/bookings/types";
 import { packageSnapshot } from "@/lib/bookings/pricing";
 import { renderQuotationBrochurePdf } from "@/lib/documents/quotationBrochurePdf";
@@ -98,6 +99,7 @@ const SAMPLE: Booking = {
 };
 
 export async function GET(request: Request) {
+  await loadCompanyContact();
   if (process.env.NODE_ENV === "production") {
     return new NextResponse("Not found", { status: 404 });
   }

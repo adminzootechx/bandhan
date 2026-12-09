@@ -6,6 +6,10 @@
 
 import { WHATSAPP_HREF, WHATSAPP_LABEL } from "@/lib/contact";
 
+/**
+ * Contact fields are refreshed from Admin → Site Settings by
+ * `loadCompanyContact()` before an email or PDF is generated.
+ */
 export const COMPANY = {
   name: "Bandhan Tours",
   tagline: "Where Colours Come Alive",
@@ -17,7 +21,7 @@ export const COMPANY = {
   address: "226, Lodha Supremus Tower 2, Road No. 22, Wagle Industrial Estate, Thane West – 400604",
   website: "https://bandhantours.com",
   hours: "Mon–Sat, 10:00 AM – 7:00 PM IST",
-} as const;
+};
 
 export const BRAND = {
   primary: "#07203c",

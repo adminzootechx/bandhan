@@ -5,11 +5,13 @@ import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
 import { Container } from "@/components/ui/Container";
 import { telHref, useSiteSettings } from "@/lib/siteSettings";
+import { usePageContent } from "@/lib/pageContent/client";
 
 export const Footer: React.FC = () => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const settings = useSiteSettings();
+  const footer = usePageContent("footer");
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,37 +86,21 @@ export const Footer: React.FC = () => {
           {/* Quick Links Column */}
           <div className="space-y-6">
             <h4 className="text-white font-heading font-bold text-base uppercase tracking-wider">
-              Quick Links
+              {footer.quickLinksTitle}
             </h4>
             <ul className="font-sans text-sm [&_a]:inline-flex [&_a]:min-h-10 [&_a]:items-center">
-              <li>
-                <Link href="/" className="hover:text-gold transition-colors duration-300">Home</Link>
-              </li>
-              <li>
-                <a href="#domestic-tours" className="hover:text-gold transition-colors duration-300">Domestic Holidays</a>
-              </li>
-              <li>
-                <a href="#international-tours" className="hover:text-gold transition-colors duration-300">International Holidays</a>
-              </li>
-              <li>
-                <Link href="/departures" className="hover:text-gold transition-colors duration-300">Group Departures</Link>
-              </li>
-              <li>
-                <Link href="/mice" className="hover:text-gold transition-colors duration-300">Corporate &amp; MICE</Link>
-              </li>
-              <li>
-                <Link href="/about" className="hover:text-gold transition-colors duration-300">About Us</Link>
-              </li>
-              <li>
-                <a href="/testimonials" className="hover:text-gold transition-colors duration-300">Guest Reviews</a>
-              </li>
+              {footer.quickLinks.map((link, index) => (
+                <li key={index}>
+                  <Link href={link.href || "/"} className="hover:text-gold transition-colors duration-300">{link.label}</Link>
+                </li>
+              ))}
             </ul>
           </div>
 
           {/* Contact Details Column */}
           <div className="space-y-6">
             <h4 className="text-white font-heading font-bold text-base uppercase tracking-wider">
-              Contact Us
+              {footer.contactTitle}
             </h4>
             <ul className="space-y-4 font-sans text-sm text-slate-400">
               <li className="flex items-start gap-3">
@@ -143,7 +129,7 @@ export const Footer: React.FC = () => {
           {/* Newsletter Column */}
           <div className="space-y-6">
             <h4 className="text-white font-heading font-bold text-base uppercase tracking-wider">
-              Newsletter
+              {footer.newsletterTitle}
             </h4>
             <p className="text-sm font-sans text-slate-400">
               {settings.footerNewsletter}
@@ -179,7 +165,7 @@ export const Footer: React.FC = () => {
 
         {/* Divider & Copyright */}
         <div className="flex flex-col items-start justify-between gap-3 border-t border-slate-900/50 pt-8 font-sans text-xs text-slate-500 sm:flex-row sm:items-center sm:gap-4">
-          <p>© {new Date().getFullYear()} Bandhan Tours. All Rights Reserved.</p>
+          <p>© {new Date().getFullYear()} {footer.copyright}</p>
           <div className="flex flex-wrap gap-x-6 gap-y-2">
             <a href="#" className="inline-flex min-h-10 items-center transition-colors hover:text-gold">Privacy Policy</a>
             <a href="#" className="inline-flex min-h-10 items-center transition-colors hover:text-gold">Terms of Service</a>

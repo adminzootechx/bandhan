@@ -6,6 +6,7 @@ import type { CollectionKey, WithId } from "@/lib/admin/types";
 
 const COLLECTIONS: CollectionKey[] = [
   "settings",
+  "pages",
   "destinations",
   "packages",
   "testimonials",

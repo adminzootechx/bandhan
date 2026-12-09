@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { loadCompanyContact } from "@/lib/email/companyContact";
 import { isDbConfigured } from "@/lib/db";
 import { listCachedPublicContent } from "@/lib/content/cache";
 import { featuredPackages, type Destination, type TourPackage } from "@/data/mockData";
@@ -49,6 +50,7 @@ async function findTrip(id: string): Promise<FullPackage | null> {
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
+  await loadCompanyContact();
   const { id } = await params;
   const pkg = await findTrip(id);
   if (!pkg) {

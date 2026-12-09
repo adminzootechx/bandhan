@@ -21,6 +21,7 @@ import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
 import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
 import { telHref, useSiteSettings } from "@/lib/siteSettings";
+import { DEFAULT_FLIGHT_FROM, parseMoney, type FlightOption } from "@/lib/bookings/pricing";
 
 interface PackageDetailClientProps {
   pkg: FullPackage;
@@ -100,6 +101,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   const settings = useSiteSettings();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
+  const [flights, setFlights] = useState<FlightOption>("without");
   const departureDates = upcomingPackageDates(pkg.departureDates);
   const dayPhotos = itineraryDayPhotos(pkg.gallery, pkg.itinerary.length);
 
@@ -122,6 +124,18 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   // The catalogue brochure for this trip — no booking required. A brochure
   // personalised with traveller names comes out of the booking engine instead.
   const brochureHref = `/api/packages/${encodeURIComponent(pkg.id)}/brochure?v=2`;
+  const bookHref = `/book?type=package&id=${encodeURIComponent(pkg.id)}&flights=${flights}`;
+  const flightPrice = Math.max(0, Number(pkg.pricing?.flightPrice) || 0);
+  const flightFrom = pkg.pricing?.flightFrom?.trim() || DEFAULT_FLIGHT_FROM;
+  const landPrice = parseMoney(pkg.price);
+  const displayPrice = flights === "with" && flightPrice > 0 && landPrice > 0
+    ? withTaxMark(landPrice + flightPrice)
+    : withTaxMark(pkg.price);
+  const flightNote = flights === "with"
+    ? flightPrice > 0
+      ? `Includes return flights ex-${flightFrom}`
+      : `Return flights ex-${flightFrom} quoted on request`
+    : `Land only · join & leave at ${pkg.startingPoint || "the destination"}`;
 
   const quickFacts = [
     { label: "Duration", value: pkg.duration, icon: Clock3 },
@@ -220,7 +234,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
           {/* The sticky price card in the sidebar carries Book Now from `lg`
               up, so this one only appears where that card is out of view. */}
           <Link
-            href={`/book?type=package&id=${encodeURIComponent(pkg.id)}`}
+            href={bookHref}
             className="ml-2 inline-flex shrink-0 items-center gap-2 whitespace-nowrap bg-primary px-4 py-3 text-[10px] font-bold uppercase tracking-[0.15em] text-white transition-colors duration-300 hover:bg-gold hover:text-primary sm:px-6 lg:hidden"
           >
             Book Now <ArrowRight size={14} />
@@ -489,18 +503,36 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
           <aside id="book" className="space-y-4 scroll-mt-28 lg:sticky lg:top-32">
             <div className="overflow-hidden border border-primary/12 bg-white shadow-premium">
               <div className="bg-primary px-7 py-7 text-white">
+                <div role="radiogroup" aria-label="Flights" className="mb-6 grid grid-cols-2 gap-1 border border-white/20 p-1">
+                  {([
+                    { value: "without", label: "Without flights" },
+                    { value: "with", label: "With flights" },
+                  ] as const).map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      role="radio"
+                      aria-checked={flights === option.value}
+                      onClick={() => setFlights(option.value)}
+                      className={`px-2 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] transition-colors duration-300 ${flights === option.value ? "bg-gold text-primary" : "text-white/70 hover:bg-white/10 hover:text-white"}`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
                 <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
                   Starting From
                 </span>
                 <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="tabular font-heading text-[2.5rem] font-extrabold leading-none tracking-[-0.03em]">
-                    {withTaxMark(pkg.price)}
+                    {displayPrice}
                   </span>
                   <span className="text-xs text-white/55">per person</span>
                 </div>
                 <span className="mt-2 block text-xs text-white/55">
                   {pkg.duration} · twin sharing
                 </span>
+                <span className="mt-1 block text-xs font-semibold text-gold/90">{flightNote}</span>
                 <span className="mt-1 block text-[11px] text-white/45">{TAX_NOTE}</span>
               </div>
 
@@ -520,7 +552,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
 
                 <div className="space-y-2.5 pt-1">
                   <Link
-                    href={`/book?type=package&id=${encodeURIComponent(pkg.id)}`}
+                    href={bookHref}
                     className="hidden w-full items-center justify-center gap-2 bg-primary px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-white transition-colors duration-300 hover:bg-gold hover:text-primary lg:inline-flex"
                   >
                     Book Now <ArrowRight size={15} />

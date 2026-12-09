@@ -1,5 +1,6 @@
 "use client";
 
+import { usePageContent } from "@/lib/pageContent/client";
 import React from "react";
 import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
@@ -12,6 +13,7 @@ import { useCollection } from "@/lib/admin/store";
 import { withTaxMark } from "@/lib/priceLabel";
 
 export const PopularDestinations: React.FC = () => {
+  const c = usePageContent("home").destinations;
   const { items } = useCollection<Destination>("destinations");
   const destinations = items
     .filter((destination) => destination.status !== "draft" && destination.isFeatured !== false)
@@ -23,16 +25,16 @@ export const PopularDestinations: React.FC = () => {
         <div className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionTitle
             align="left"
-            badge="Where to go"
-            title="Destinations travellers return to"
-            description="A short list of places we know well, with routes designed around the best of each region."
+            badge={c.badge}
+            title={c.title}
+            description={c.description}
             className="max-w-2xl"
           />
           <Link
             href="/destinations"
             className="group inline-flex shrink-0 items-center gap-2 self-start text-sm font-bold text-primary transition-colors hover:text-accent md:self-end"
           >
-            Explore all destinations
+            {c.linkLabel}
             <ArrowRight size={15} className="transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
         </div>

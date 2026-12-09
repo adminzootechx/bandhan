@@ -6,7 +6,7 @@ import { useParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, CircleDollarSign, FileText, Mail, MapPin, Phone, ReceiptText, ShieldCheck, Upload, Users } from "lucide-react";
 import BookingPartyPanel from "@/components/booking/BookingPartyPanel";
 import { uploadFiles } from "@/lib/uploadthing";
-import { formatMoney, parseMoney, type RoomConfiguration, type TravellerBreakdown } from "@/lib/bookings/pricing";
+import { flightOptionLabel, formatMoney, parseMoney, type RoomConfiguration, type TravellerBreakdown } from "@/lib/bookings/pricing";
 import { withTaxMark } from "@/lib/priceLabel";
 import { BOOKING_STATUS_LABELS, BOOKING_STATUS_PIPELINE } from "@/lib/bookings/types";
 import type { BookingDetail, DocumentType, NotificationChannel } from "@/lib/bookings/types";
@@ -425,6 +425,7 @@ export default function AdminBookingDetailPage() {
           <div className="mt-5 grid gap-4 border-t border-slate-100 pt-5 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <Info label="Destination" value={booking.destination || "TBC"} />
             <Info label="Departure city" value={booking.departure_city || "TBC"} />
+            {booking.pricing_snapshot?.flights ? <Info label="Flights" value={flightOptionLabel(booking.pricing_snapshot.flights)} /> : null}
             <Info label="Traveller names" value={booking.traveller_names || "Pending"} />
             <Info label="Rooms" value={`${booking.room_configuration?.singleRooms || 0} single · ${booking.room_configuration?.doubleRooms || 0} double · ${booking.room_configuration?.tripleRooms || 0} triple`} />
             {booking.budget ? <Info label="Budget" value={withTaxMark(booking.budget)} /> : null}

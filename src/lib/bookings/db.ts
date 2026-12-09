@@ -296,6 +296,7 @@ export async function setPricing(
       ];
   const snapshot: QuoteSnapshot = {
     currency: "INR",
+    ...(previous.flights ? { flights: previous.flights } : {}),
     lineItems,
     subtotal: total,
     total,

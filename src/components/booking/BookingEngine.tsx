@@ -29,17 +29,21 @@ import { useAuth } from "@/lib/auth/useAuth";
 import {
   calculateQuote,
   destinationSnapshot,
+  flightOptionLabel,
   formatMoney,
   packageSnapshot,
+  parseFlightOption,
   pricingForStartingPrice,
   totalTravellers,
   type BookingPackageSnapshot,
+  type FlightOption,
   type RoomConfiguration,
   type SelectedAddon,
   type TravellerBreakdown,
 } from "@/lib/bookings/pricing";
 import { EMAIL_RE } from "@/lib/bookings/party";
 import Counter from "@/components/booking/Counter";
+import FlightChoice from "@/components/booking/FlightChoice";
 import InlineAuthModal from "@/components/booking/InlineAuthModal";
 import TravellerDetailsStep, {
   emptyPartyDraft,
@@ -318,6 +322,7 @@ export default function BookingEngine() {
   const [step, setStep] = useState(0);
   const [travelDate, setTravelDate] = useState(() => initialBookingDate(searchParams.get("date"), initialTravelMonth));
   const [departureCity, setDepartureCity] = useState("");
+  const [flights, setFlights] = useState<FlightOption>(() => parseFlightOption(searchParams.get("flights")));
   const [durationLabel, setDurationLabel] = useState(initialDuration);
   const [travellers, setTravellers] = useState<TravellerBreakdown>({
     adults: 2,
@@ -418,6 +423,7 @@ export default function BookingEngine() {
     pricing,
     addons: selectedAddons,
     indicative: true,
+    flights,
   });
   const travellerCount = totalTravellers(travellers);
   const selectedImage = snapshot.heroImage;
@@ -980,6 +986,22 @@ export default function BookingEngine() {
                   </Field>
                 </div>
 
+                <div className="mt-9 border-t border-primary/10 pt-7">
+                  <Eyebrow tone="muted">Flights</Eyebrow>
+                  <h3 className="mt-1.5 font-heading text-base font-bold text-primary">
+                    With flights or without flights?
+                  </h3>
+                  <p className="mb-4 mt-1.5 text-sm leading-6 text-foreground-muted">
+                    Book the land package only, or add return flights to your estimate.
+                  </p>
+                  <FlightChoice
+                    value={flights}
+                    onChange={setFlights}
+                    pricing={pricing}
+                    startingPoint={snapshot.startingPoint}
+                  />
+                </div>
+
                 {pricing.addons.length > 0 ? (
                   <div className="mt-9 border-t border-primary/10 pt-7">
                     <Eyebrow tone="muted">Optional</Eyebrow>
@@ -1170,6 +1192,10 @@ export default function BookingEngine() {
                     </dd>
                     <dd className="mt-1 text-xs leading-5 text-foreground-muted">
                       Booked in your own name
+                    </dd>
+                    <dd className="mt-1 text-xs font-semibold leading-5 text-primary">
+                      {flightOptionLabel(flights, pricing.flightFrom)}
+                      {flights === "with" && !pricing.flightPrice ? " · airfare added by your consultant" : ""}
                     </dd>
                   </div>
                 </dl>

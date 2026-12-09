@@ -85,6 +85,12 @@ export interface PackagePricing {
   depositPercent: number;
   quoteValidityDays: number;
   addons: PackageAddon[];
+  /** Return airfare per adult/child, added when the traveller picks "With flights". 0 = quoted on request. */
+  flightPrice?: number;
+  /** Return airfare per infant when flights are included. */
+  flightInfantPrice?: number;
+  /** City the included flights depart from, e.g. "Mumbai". */
+  flightFrom?: string;
 }
 
 export const PACKAGE_SERVICE_KEYS = ["hotel", "meals", "flights", "sightseeing", "transfer", "visa"] as const;

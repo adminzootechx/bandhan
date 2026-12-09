@@ -91,6 +91,7 @@ export interface SiteSettings {
 
 export type CollectionKey =
   | "settings"
+  | "pages"
   | "destinations"
   | "packages"
   | "testimonials"
