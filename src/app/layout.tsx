@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Script from "next/script";
 import { Inter, Poppins, Noto_Sans_Devanagari } from "next/font/google";
 import "@/styles/globals.css";
 import Chatbot from "@/components/common/Chatbot";
@@ -8,6 +9,9 @@ import { siteUrl } from "@/lib/siteConfig";
 import { AuthProvider } from "@/lib/auth/useAuth";
 import ScrollProgress from "@/components/ui/ScrollProgress";
 import { THEME_INIT_SCRIPT } from "@/lib/theme";
+
+const GTM_ID = "GTM-KHCVRXDP";
+const GA_MEASUREMENT_ID = "G-8MG7G5QKQF";
 
 const inter = Inter({
   variable: "--font-inter",
@@ -54,6 +58,27 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-white text-foreground font-sans selection:bg-gold/30"
       >
+        {/* Google Tag Manager (noscript) */}
+        <noscript>
+          <iframe
+            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+            height="0"
+            width="0"
+            style={{ display: "none", visibility: "hidden" }}
+          />
+        </noscript>
+        {/* Google Tag Manager */}
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
+        </Script>
+        {/* Google Analytics 4 */}
+        <Script
+          src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}
+          strategy="afterInteractive"
+        />
+        <Script id="ga4-init" strategy="afterInteractive">
+          {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`}
+        </Script>
         <ScrollProgress />
         <AuthProvider>
           {children}
