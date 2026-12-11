@@ -154,4 +154,8 @@ export interface ResourceConfig<T = WithId> {
   fields: FieldConfig[];
   visibleFields?: string[];
   empty: Record<string, unknown>;
+  /** Shows up/down buttons; the saved order is the order used on the website. */
+  reorderable?: boolean;
+  /** A yes/no field the admin can switch straight from the list. */
+  listToggle?: { field: string; label: string; help?: string; limit?: number };
 }

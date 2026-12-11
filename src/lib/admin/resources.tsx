@@ -28,6 +28,8 @@ export const destinationsResource: ResourceConfig<Destination> = {
   description: "Popular destinations shown on the homepage.",
   searchKeys: ["name", "tag", "description"],
   visibleFields: ["name", "price", "tag", "image", "description", "status"],
+  reorderable: true,
+  listToggle: { field: "isFeatured", label: "On homepage", help: "Switch on the destinations to show in the homepage destinations section. It shows the first 8 switched on, in the order below. Draft destinations stay hidden everywhere.", limit: 8 },
   columns: [
     { key: "image", label: "", render: (d) => <Thumb src={d.image} alt={d.name} /> },
     { key: "name", label: "Name", className: "font-semibold text-primary" },

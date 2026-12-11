@@ -139,6 +139,19 @@ export async function updateContentItem<T extends WithId>(
   return rows[0]?.data ?? null;
 }
 
+/** Rewrites the stored order: `ids` lists the collection's items top to bottom. */
+export async function reorderContent(key: CollectionKey, ids: string[]): Promise<void> {
+  await ensureSeeded(key);
+  const sql = getSql();
+  const payload = JSON.stringify(ids);
+  await sql`
+    UPDATE site_content AS content
+    SET sort_order = (ordered.position - 1)::int
+    FROM jsonb_array_elements_text(${payload}::jsonb) WITH ORDINALITY AS ordered(item_id, position)
+    WHERE content.collection_key = ${key} AND content.item_id = ordered.item_id
+  `;
+}
+
 export async function deleteContentItem(key: CollectionKey, id: string): Promise<boolean> {
   const sql = getSql();
   const rows = (await sql`

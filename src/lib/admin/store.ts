@@ -194,6 +194,25 @@ export const store = {
   async remove(key: CollectionKey, id: string) {
     await mutate(key, "DELETE", undefined, id);
   },
+  /** Saves a new top-to-bottom order. `ids` must list every item in the collection. */
+  async reorder(key: CollectionKey, ids: string[]) {
+    const scope = currentScope();
+    const response = await adminFetch(`/api/content/${key}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order: ids }),
+    });
+    if (!response.ok) throw new Error(await readError(response, "Could not save the new order."));
+    const scoped = snapshotKey(key, scope);
+    const current = getSnapshot(key, scope);
+    const position = new Map(ids.map((id, index) => [id, index]));
+    invalidateCollection(key);
+    snapshots.set(scoped, [...current].sort((a, b) => (position.get(a.id) ?? ids.length) - (position.get(b.id) ?? ids.length)));
+    readyCollections.add(scoped);
+    fetchedAt.set(scoped, Date.now());
+    emit(key);
+    updatesChannel?.postMessage({ key });
+  },
 };
 
 export async function submitEnquiry(input: Omit<Enquiry, "id" | "status" | "createdAt">) {

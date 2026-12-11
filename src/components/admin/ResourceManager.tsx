@@ -201,6 +201,11 @@ export function ResourceManager<T extends WithId>({ config }: { config: Resource
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [uploadingFields, setUploadingFields] = useState<string[]>([]);
+  const [listBusy, setListBusy] = useState(false);
+  const [listError, setListError] = useState("");
+  const toggle = config.listToggle;
+  const searching = search.trim().length > 0;
+  const extraColumns = (config.reorderable ? 1 : 0) + (toggle ? 1 : 0);
   const formFields = config.visibleFields
     ? config.fields.filter((field) => config.visibleFields?.includes(field.name))
     : config.fields;
@@ -215,6 +220,48 @@ export function ResourceManager<T extends WithId>({ config }: { config: Resource
       )
     );
   }, [items, search, config.searchKeys]);
+
+  const isToggledOn = (item: T) => (item as Record<string, unknown>)[toggle?.field ?? ""] !== false;
+  const isDraft = (item: T) => (item as Record<string, unknown>).status === "draft";
+  // Rank among items the website will actually show, so the admin can see which ones fall past the limit.
+  const toggleRank = useMemo(() => {
+    const rank = new Map<string, number>();
+    if (!toggle) return rank;
+    items
+      .filter((item) => (item as Record<string, unknown>).status !== "draft" && (item as Record<string, unknown>)[toggle.field] !== false)
+      .forEach((item, index) => rank.set(item.id, index));
+    return rank;
+  }, [items, toggle]);
+
+  const move = async (item: T, direction: -1 | 1) => {
+    const index = items.findIndex((value) => value.id === item.id);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= items.length || listBusy) return;
+    const ids = items.map((value) => value.id);
+    [ids[index], ids[target]] = [ids[target], ids[index]];
+    setListBusy(true);
+    setListError("");
+    try {
+      await store.reorder(config.key, ids);
+    } catch (error) {
+      setListError(error instanceof Error ? error.message : "Could not save the new order.");
+    } finally {
+      setListBusy(false);
+    }
+  };
+
+  const flipToggle = async (item: T) => {
+    if (!toggle || listBusy) return;
+    setListBusy(true);
+    setListError("");
+    try {
+      await store.update<T>(config.key, item.id, { [toggle.field]: !isToggledOn(item) } as Partial<T>);
+    } catch (error) {
+      setListError(error instanceof Error ? error.message : "Could not save this change.");
+    } finally {
+      setListBusy(false);
+    }
+  };
 
   const openNew = () => {
     setSaveError("");
@@ -314,12 +361,23 @@ export function ResourceManager<T extends WithId>({ config }: { config: Resource
         />
       </div>
 
+      {(config.reorderable || toggle) && (
+        <div className="mb-4 rounded-xl border border-slate-100 bg-sand/40 px-4 py-3 text-xs text-foreground-muted space-y-1">
+          {config.reorderable && <p>Use the arrows to set the order {config.title.toLowerCase()} appear on the website. Changes save straight away.{searching && <span className="font-semibold text-accent"> Clear the search to reorder.</span>}</p>}
+          {toggle?.help && <p>{toggle.help}</p>}
+        </div>
+      )}
+      {listError && <p className="mb-3 text-sm font-semibold text-red-600">{listError}</p>}
+
       {/* Table */}
       <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-sand/60 border-b border-slate-100 text-left">
+                {config.reorderable && (
+                  <th className="px-3 py-3 font-semibold text-xs uppercase tracking-wider text-foreground-muted whitespace-nowrap">Order</th>
+                )}
                 {config.columns.map((c) => (
                   <th
                     key={c.key}
@@ -328,6 +386,9 @@ export function ResourceManager<T extends WithId>({ config }: { config: Resource
                     {c.label}
                   </th>
                 ))}
+                {toggle && (
+                  <th className="px-4 py-3 font-semibold text-xs uppercase tracking-wider text-foreground-muted whitespace-nowrap">{toggle.label}</th>
+                )}
                 <th className="px-4 py-3 text-right font-semibold text-xs uppercase tracking-wider text-foreground-muted">
                   Actions
                 </th>
@@ -336,24 +397,58 @@ export function ResourceManager<T extends WithId>({ config }: { config: Resource
             <tbody className="divide-y divide-slate-100">
               {!ready ? (
                 <tr>
-                  <td colSpan={config.columns.length + 1} className="px-4 py-10 text-center text-foreground-muted">
+                  <td colSpan={config.columns.length + 1 + extraColumns} className="px-4 py-10 text-center text-foreground-muted">
                     Loading…
                   </td>
                 </tr>
               ) : filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={config.columns.length + 1} className="px-4 py-10 text-center text-foreground-muted">
+                  <td colSpan={config.columns.length + 1 + extraColumns} className="px-4 py-10 text-center text-foreground-muted">
                     No {config.title.toLowerCase()} found.
                   </td>
                 </tr>
               ) : (
                 filtered.map((item) => (
                   <tr key={item.id} className="hover:bg-sand/40 transition-colors">
+                    {config.reorderable && (() => {
+                      const index = items.findIndex((value) => value.id === item.id);
+                      const arrow = "flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 text-primary hover:border-accent hover:text-accent disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-slate-200 disabled:hover:text-primary";
+                      return (
+                        <td className="px-3 py-3 align-middle whitespace-nowrap">
+                          <div className="flex items-center gap-1.5">
+                            <span className="w-5 text-right text-xs font-bold text-foreground-light">{index + 1}</span>
+                            <button type="button" onClick={() => move(item, -1)} disabled={listBusy || searching || index === 0} className={arrow} aria-label={`Move ${String((item as Record<string, unknown>).name ?? "item")} up`}>↑</button>
+                            <button type="button" onClick={() => move(item, 1)} disabled={listBusy || searching || index === items.length - 1} className={arrow} aria-label={`Move ${String((item as Record<string, unknown>).name ?? "item")} down`}>↓</button>
+                          </div>
+                        </td>
+                      );
+                    })()}
                     {config.columns.map((c) => (
                       <td key={c.key} className={`px-4 py-3 align-middle ${c.className || "text-foreground"}`}>
                         {c.render ? c.render(item) : c.key === "price" ? withTaxMark(String((item as Record<string, unknown>)[c.key] ?? "—")) : String((item as Record<string, unknown>)[c.key] ?? "—")}
                       </td>
                     ))}
+                    {toggle && (() => {
+                      const on = isToggledOn(item);
+                      const rank = toggleRank.get(item.id);
+                      const note = isDraft(item) ? "Draft — hidden" : on && toggle.limit && rank !== undefined && rank >= toggle.limit ? `Not shown (limit ${toggle.limit})` : "";
+                      return (
+                        <td className="px-4 py-3 align-middle whitespace-nowrap">
+                          <button
+                            type="button"
+                            role="switch"
+                            aria-checked={on}
+                            aria-label={`${toggle.label}: ${String((item as Record<string, unknown>).name ?? "item")}`}
+                            onClick={() => flipToggle(item)}
+                            disabled={listBusy}
+                            className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors disabled:opacity-50 ${on ? "bg-emerald-500" : "bg-slate-300"}`}
+                          >
+                            <span className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${on ? "translate-x-5" : "translate-x-0.5"}`} />
+                          </button>
+                          {note && <span className="mt-1 block text-[10px] font-semibold text-foreground-light">{note}</span>}
+                        </td>
+                      );
+                    })()}
                     <td className="px-4 py-3 text-right whitespace-nowrap">
                       <button
                         onClick={() => openEdit(item)}
