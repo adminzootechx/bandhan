@@ -16,6 +16,7 @@ import {
   formatMoney,
   packageSnapshot,
   pricingForStartingPrice,
+  bookingDateFare,
   totalTravellers,
   type BookingPackageSnapshot,
   type BookingSource,
@@ -132,7 +133,9 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
           : undefined;
   const pricing = pricingForStartingPrice(
     startingPrice,
-    basis === "package" ? selectedPackage?.pricing : undefined
+    basis === "package" ? selectedPackage?.pricing : undefined,
+    undefined,
+    basis === "package" ? bookingDateFare(selectedPackage?.departureDates, travelDate) : undefined
   );
   const payingTravellers =
     travellers.adults + travellers.childrenWithBed + travellers.childrenWithoutBed;

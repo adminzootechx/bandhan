@@ -33,6 +33,8 @@ import {
   formatMoney,
   packageSnapshot,
   parseFlightOption,
+  parseFlightFrom,
+  bookingDateFare,
   pricingForStartingPrice,
   totalTravellers,
   type BookingPackageSnapshot,
@@ -323,6 +325,8 @@ export default function BookingEngine() {
   const [travelDate, setTravelDate] = useState(() => initialBookingDate(searchParams.get("date"), initialTravelMonth));
   const [departureCity, setDepartureCity] = useState("");
   const [flights, setFlights] = useState<FlightOption>(() => parseFlightOption(searchParams.get("flights")));
+  // A package date with flights from another city (e.g. Pune) passes ?from=pune in its booking link.
+  const flightFromOverride = parseFlightFrom(searchParams.get("from"));
   const [durationLabel, setDurationLabel] = useState(initialDuration);
   const [travellers, setTravellers] = useState<TravellerBreakdown>({
     adults: 2,
@@ -400,7 +404,9 @@ export default function BookingEngine() {
   const startingPrice = source === "package" ? selectedPackage?.price : selectedDestination?.price;
   const pricing = pricingForStartingPrice(
     startingPrice,
-    source === "package" ? selectedPackage?.pricing : undefined
+    source === "package" ? selectedPackage?.pricing : undefined,
+    source === "package" ? flightFromOverride : undefined,
+    source === "package" ? bookingDateFare(selectedPackage?.departureDates, travelDate) : undefined
   );
   const selectedAddons: SelectedAddon[] = pricing.addons
     .filter((addon) => addonIds.includes(addon.id))

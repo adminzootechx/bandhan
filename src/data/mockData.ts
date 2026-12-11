@@ -91,6 +91,10 @@ export interface PackagePricing {
   flightInfantPrice?: number;
   /** City the included flights depart from, e.g. "Mumbai". */
   flightFrom?: string;
+  /** Full per-person price with return flights ex-Mumbai. When set, the airfare is this minus the land price. */
+  withFlightsPrice?: number;
+  /** Full per-person price with return flights ex-Pune. */
+  withFlightsPricePune?: number;
 }
 
 export const PACKAGE_SERVICE_KEYS = ["hotel", "meals", "flights", "sightseeing", "transfer", "visa"] as const;
@@ -105,7 +109,7 @@ export interface PackageServiceDetails {
 export interface PackageDepartureDate {
   startDate: string;
   endDate?: string;
-  departureType?: "mumbai" | "joining-leaving";
+  departureType?: "mumbai" | "pune" | "joining-leaving";
   fare?: number;
   seatsLeft?: number;
   soldOut?: boolean;

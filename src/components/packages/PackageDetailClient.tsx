@@ -21,7 +21,7 @@ import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
 import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
 import { telHref, useSiteSettings } from "@/lib/siteSettings";
-import { DEFAULT_FLIGHT_FROM, parseMoney, type FlightOption } from "@/lib/bookings/pricing";
+import { DEFAULT_FLIGHT_FROM, parseMoney, withFlightsTotal, type FlightOption } from "@/lib/bookings/pricing";
 
 interface PackageDetailClientProps {
   pkg: FullPackage;
@@ -125,14 +125,17 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   // personalised with traveller names comes out of the booking engine instead.
   const brochureHref = `/api/packages/${encodeURIComponent(pkg.id)}/brochure?v=2`;
   const bookHref = `/book?type=package&id=${encodeURIComponent(pkg.id)}&flights=${flights}`;
-  const flightPrice = Math.max(0, Number(pkg.pricing?.flightPrice) || 0);
   const flightFrom = pkg.pricing?.flightFrom?.trim() || DEFAULT_FLIGHT_FROM;
   const landPrice = parseMoney(pkg.price);
-  const displayPrice = flights === "with" && flightPrice > 0 && landPrice > 0
-    ? withTaxMark(landPrice + flightPrice)
+  const legacyAirfare = Math.max(0, Number(pkg.pricing?.flightPrice) || 0);
+  // The admin's "Price with flights", or the land price plus the older airfare field.
+  const withFlightsPrice = withFlightsTotal(pkg.pricing) || (legacyAirfare > 0 && landPrice > 0 ? landPrice + legacyAirfare : 0);
+  const withFlightsPricePune = withFlightsTotal(pkg.pricing, "Pune");
+  const displayPrice = flights === "with" && withFlightsPrice > 0
+    ? withTaxMark(withFlightsPrice)
     : withTaxMark(pkg.price);
   const flightNote = flights === "with"
-    ? flightPrice > 0
+    ? withFlightsPrice > 0
       ? `Includes return flights ex-${flightFrom}`
       : `Return flights ex-${flightFrom} quoted on request`
     : `Land only · join & leave at ${pkg.startingPoint || "the destination"}`;
@@ -283,7 +286,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
             </ScrollReveal>
 
             {departureDates.length > 0 ? (
-              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} /></ScrollReveal>
+              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} withFlightsPrice={withFlightsPrice ? withTaxMark(withFlightsPrice) : undefined} withFlightsPricePune={withFlightsPricePune ? withTaxMark(withFlightsPricePune) : undefined} /></ScrollReveal>
             ) : null}
 
             {/* Itinerary timeline */}

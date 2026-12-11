@@ -43,6 +43,30 @@ export type FlightOption = "with" | "without";
 
 export const DEFAULT_FLIGHT_FROM = "Mumbai";
 
+/** Flight departure cities a package date can carry in its booking link (`?from=pune`). */
+const FLIGHT_FROM_CITIES: Record<string, string> = { mumbai: "Mumbai", pune: "Pune" };
+
+export function parseFlightFrom(value?: string | null): string | undefined {
+  return value ? FLIGHT_FROM_CITIES[value.trim().toLowerCase()] : undefined;
+}
+
+/** The per-person "with flights" price set in admin for a departure city (Mumbai by default); 0 when not set. */
+export function withFlightsTotal(pricing: Partial<PackagePricing> | undefined, city?: string): number {
+  const value = city?.toLowerCase() === "pune" ? pricing?.withFlightsPricePune : pricing?.withFlightsPrice;
+  return Math.max(0, Number(value) || 0);
+}
+
+/**
+ * Airfare per adult/child for a departure city: the admin's "with flights" price minus the land
+ * price, or the older "flight cost" field (Mumbai only). 0 means airfare is quoted on request.
+ */
+export function airfareFor(pricing: Partial<PackagePricing> | undefined, landPrice: number, city?: string): number {
+  const total = withFlightsTotal(pricing, city);
+  if (total > 0) return landPrice > 0 && total > landPrice ? total - landPrice : 0;
+  if (city && city.toLowerCase() !== DEFAULT_FLIGHT_FROM.toLowerCase()) return 0;
+  return Math.max(0, Number(pricing?.flightPrice) || 0);
+}
+
 export function parseFlightOption(value?: string | null): FlightOption {
   return value === "with" ? "with" : "without";
 }
@@ -135,11 +159,54 @@ export function formatMoney(value: number): string {
   return withTaxMark(Math.round(value));
 }
 
+/** The departure date picked for a booking, as listed on the package page. */
+export interface BookingDateFare {
+  fare?: number;
+  departureType?: "mumbai" | "pune" | "joining-leaving";
+}
+
+/** The departure-date entry for a booking's travel date, if the package lists that date. */
+export function bookingDateFare(
+  dates: Array<{ startDate: string; fare?: number; departureType?: BookingDateFare["departureType"] }> | undefined,
+  travelDate: string
+): BookingDateFare | undefined {
+  if (!travelDate || !dates?.length) return undefined;
+  const match = dates.find((date) => date.startDate === travelDate);
+  return match ? { fare: match.fare, departureType: match.departureType } : undefined;
+}
+
+/**
+ * Per-person prices for a booking quote.
+ *
+ * The adult price is the package's starting price (without flights), so the estimate matches the
+ * price shown on the package page. When the traveller books a listed departure date that has its
+ * own fare, that fare is used instead: for a "with flights" date the fare already includes flights,
+ * so it is split into the land price plus airfare.
+ */
 export function pricingForStartingPrice(
   startingPrice: string | number | undefined,
-  configured?: Partial<PackagePricing>
+  configured?: Partial<PackagePricing>,
+  /** Flights departure city picked for this booking (e.g. "Pune"); defaults to the package's own. */
+  flightCity?: string,
+  /** The listed departure date the traveller picked, if any. */
+  date?: BookingDateFare
 ): PackagePricing {
-  const adultPrice = configured?.adultPrice || parseMoney(startingPrice) || 25000;
+  const landPrice = parseMoney(startingPrice) || configured?.adultPrice || 25000;
+  const city = date?.departureType === "pune" ? "Pune" : date?.departureType === "mumbai" ? DEFAULT_FLIGHT_FROM : flightCity;
+  const dateFare = Math.max(0, Number(date?.fare) || 0);
+  const flightsDate = date?.departureType === "mumbai" || date?.departureType === "pune";
+
+  let adultPrice = landPrice;
+  let flightPrice = airfareFor(configured, landPrice, city);
+  if (dateFare > 0 && flightsDate) {
+    // The date's fare is the full price with flights: land price + the rest as airfare.
+    adultPrice = dateFare > landPrice ? landPrice : dateFare;
+    flightPrice = dateFare > landPrice ? dateFare - landPrice : 0;
+  } else if (dateFare > 0) {
+    adultPrice = dateFare;
+    flightPrice = airfareFor(configured, dateFare, city);
+  }
+
   return {
     adultPrice,
     childWithBedPrice: configured?.childWithBedPrice || Math.round(adultPrice * 0.75),
@@ -149,9 +216,11 @@ export function pricingForStartingPrice(
     depositPercent: configured?.depositPercent || 25,
     quoteValidityDays: configured?.quoteValidityDays || 7,
     addons: configured?.addons?.length ? configured.addons : DEFAULT_ADDONS,
-    flightPrice: Math.max(0, Number(configured?.flightPrice) || 0),
+    flightPrice,
     flightInfantPrice: Math.max(0, Number(configured?.flightInfantPrice) || 0),
-    flightFrom: configured?.flightFrom?.trim() || DEFAULT_FLIGHT_FROM,
+    flightFrom: city || configured?.flightFrom?.trim() || DEFAULT_FLIGHT_FROM,
+    withFlightsPrice: withFlightsTotal(configured),
+    withFlightsPricePune: withFlightsTotal(configured, "Pune"),
   };
 }
 

@@ -5,11 +5,12 @@ import Link from "next/link";
 import type { PackageDepartureDate } from "@/data/mockData";
 import { formatPackageDate, packageDateBookingHref } from "@/lib/packageDates";
 
-type DepartureFilter = "all" | "mumbai" | "joining-leaving";
+type DepartureFilter = "all" | "mumbai" | "pune" | "joining-leaving";
 
 const filters: { value: DepartureFilter; label: string }[] = [
   { value: "all", label: "All departures" },
   { value: "mumbai", label: "With flights (Mumbai – Mumbai)" },
+  { value: "pune", label: "With flights (Pune – Pune)" },
   { value: "joining-leaving", label: "Without flights (Joining / Leaving)" },
 ];
 
@@ -25,7 +26,15 @@ function dateParts(value: string) {
   };
 }
 
-export default function PackageDepartureDates({ packageId, dates, basePrice }: { packageId: string; dates: PackageDepartureDate[]; basePrice?: string }) {
+export default function PackageDepartureDates({ packageId, dates, basePrice, withFlightsPrice, withFlightsPricePune }: {
+  packageId: string;
+  dates: PackageDepartureDate[];
+  /** Land-only price, shown on dates without a fare of their own. */
+  basePrice?: string;
+  /** "With flights" prices from admin, shown on Mumbai / Pune dates without a fare of their own. */
+  withFlightsPrice?: string;
+  withFlightsPricePune?: string;
+}) {
   const [filter, setFilter] = useState<DepartureFilter>("all");
   if (!dates.length) return null;
 
@@ -79,7 +88,8 @@ export default function PackageDepartureDates({ packageId, dates, basePrice }: {
                   const { weekday, day } = dateParts(date.startDate);
                   const soldOut = Boolean(date.soldOut || date.seatsLeft === 0);
                   const lowest = date.highlight === "lowest-price" && !soldOut;
-                  const fare = date.fare !== undefined ? `₹${fareFormat.format(date.fare)}*` : basePrice ? `From ${basePrice}` : "Ask for fare";
+                  const typePrice = date.departureType === "mumbai" ? withFlightsPrice || basePrice : date.departureType === "pune" ? withFlightsPricePune || basePrice : basePrice;
+                  const fare = date.fare !== undefined ? `₹${fareFormat.format(date.fare)}*` : typePrice ? `From ${typePrice}` : "Ask for fare";
                   const card = <>
                     {date.seatsLeft !== undefined && date.seatsLeft > 0 && !soldOut ? <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-red-500 px-1 py-0.5 text-[10px] font-bold leading-none text-white">{date.seatsLeft} {date.seatsLeft === 1 ? "seat" : "seats"}</span> : null}
                     <span className={`block border-b px-1 py-1.5 text-[11px] font-medium ${lowest ? "border-green-400 bg-green-500 text-white" : "border-slate-200 bg-slate-50 text-slate-600"}`}>{weekday} <strong>{day}</strong></span>
@@ -88,7 +98,7 @@ export default function PackageDepartureDates({ packageId, dates, basePrice }: {
                   </>;
                   return <div key={date.startDate} className="w-[78px] text-center">
                     {soldOut ? <div aria-label={`${formatPackageDate(date)} sold out`} className="relative overflow-visible rounded border border-slate-200 opacity-65">{card}</div> : <Link aria-label={`Book this date: ${formatPackageDate(date)}`} title={formatPackageDate(date)} href={packageDateBookingHref(packageId, date.startDate, date.departureType)} className={`relative block rounded border transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700 ${lowest ? "border-green-600" : date.seatsLeft !== undefined && date.seatsLeft > 0 ? "border-red-400 hover:border-red-600" : "border-slate-300 hover:border-blue-700"}`}>{card}</Link>}
-                    {date.note ? <p className={`mt-1 text-[10px] leading-3 ${date.highlight === "celebration" ? "text-violet-700" : lowest ? "text-green-700" : "text-blue-800"}`}>{date.note}</p> : date.departureType === "joining-leaving" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">Without flights</p> : date.departureType === "mumbai" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">With flights</p> : null}
+                    {date.note ? <p className={`mt-1 text-[10px] leading-3 ${date.highlight === "celebration" ? "text-violet-700" : lowest ? "text-green-700" : "text-blue-800"}`}>{date.note}</p> : date.departureType === "joining-leaving" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">Without flights</p> : date.departureType === "mumbai" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">With flights</p> : date.departureType === "pune" ? <p className="mt-1 text-[10px] leading-3 text-blue-800">With flights (Pune)</p> : null}
                   </div>;
                 })}
               </div>

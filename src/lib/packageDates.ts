@@ -26,7 +26,7 @@ export function normalizePackageDates(value: unknown): PackageDepartureDate[] {
       throw new PackageDateError(`Departure ${index + 1} cannot end before it starts.`);
     }
     if (seen.has(startDate)) throw new PackageDateError(`The start date ${startDate} is repeated. Keep one entry per departure.`);
-    if (departureType !== undefined && departureType !== "" && departureType !== "mumbai" && departureType !== "joining-leaving") throw new PackageDateError(`Choose a valid departure type for departure ${index + 1}.`);
+    if (departureType !== undefined && departureType !== "" && departureType !== "mumbai" && departureType !== "pune" && departureType !== "joining-leaving") throw new PackageDateError(`Choose a valid departure type for departure ${index + 1}.`);
     if (fare !== undefined && fare !== "" && (typeof fare !== "number" || !Number.isFinite(fare) || fare < 0)) throw new PackageDateError(`Enter a valid fare for departure ${index + 1}.`);
     if (seatsLeft !== undefined && seatsLeft !== "" && (typeof seatsLeft !== "number" || !Number.isInteger(seatsLeft) || seatsLeft < 0)) throw new PackageDateError(`Enter a valid seat count for departure ${index + 1}.`);
     if (soldOut !== undefined && typeof soldOut !== "boolean") throw new PackageDateError(`Choose a valid availability for departure ${index + 1}.`);
@@ -72,6 +72,10 @@ export function formatPackageDate(date: PackageDepartureDate) {
 export function packageDateBookingHref(packageId: string, startDate: string, departureType?: PackageDepartureDate["departureType"]) {
   const params = new URLSearchParams({ type: "package", id: packageId, date: startDate });
   if (departureType === "mumbai") params.set("flights", "with");
+  if (departureType === "pune") {
+    params.set("flights", "with");
+    params.set("from", "pune");
+  }
   if (departureType === "joining-leaving") params.set("flights", "without");
   return `/book?${params}`;
 }
