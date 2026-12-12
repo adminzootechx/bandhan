@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   const email = (body?.email || "").trim().toLowerCase();
   const phone = (body?.phone || "").trim();
   const message = (body?.message || "").trim();
-  // The packages form asks for a date and package instead, so its message is optional.
-  const asksForPackage = body?.source === "packages-page";
+  // The package enquiry forms also ask for a departure date and package.
+  const asksForPackage = body?.source === "packages-page" || body?.source === "package-detail";
   const departureDate = isCalendarDate(body?.departureDate) ? body.departureDate : "";
   if (asksForPackage && (!departureDate || !(body?.destination || "").trim())) {
     return NextResponse.json(
@@ -29,11 +29,9 @@ export async function POST(request: Request) {
       { status: 400 }
     );
   }
-  if (name.length < 2 || !EMAIL_RE.test(email) || phone.length < 6 || (!asksForPackage && message.length < 3)) {
+  if (name.length < 2 || !EMAIL_RE.test(email) || phone.length < 6 || message.length < 3) {
     return NextResponse.json(
-      { ok: false, error: asksForPackage
-        ? "Please provide a valid name, email, and contact number."
-        : "Please provide a valid name, email, phone number, and message." },
+      { ok: false, error: "Please provide a valid name, email, phone number, and message." },
       { status: 400 }
     );
   }
@@ -54,7 +52,8 @@ export async function POST(request: Request) {
       body?.source === "contact-page" ||
       body?.source === "mice-page" ||
       body?.source === "welcome-popup" ||
-      body?.source === "packages-page"
+      body?.source === "packages-page" ||
+      body?.source === "package-detail"
         ? body.source
         : "enquiry-modal",
     status: "new" as const,

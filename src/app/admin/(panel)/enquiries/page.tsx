@@ -19,6 +19,7 @@ const sourceLabels: Record<Enquiry["source"], string> = {
   "mice-page": "Corporate / MICE",
   "welcome-popup": "Welcome popup",
   "packages-page": "Packages page",
+  "package-detail": "Package details page",
 };
 
 function formatDate(iso: string) {
@@ -213,7 +214,7 @@ export default function EnquiriesPage() {
                 {[
                   ["Email", open.email],
                   ["Phone", open.phone],
-                  [open.source === "packages-page" ? "Package" : "Destination", open.destination],
+                  [open.source === "packages-page" || open.source === "package-detail" ? "Package" : "Destination", open.destination],
                   ["Departure Date", open.departureDate ? formatDay(open.departureDate) : ""],
                   ["Travel Month", open.travelMonth],
                   ["Guests", open.guests],

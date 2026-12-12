@@ -17,6 +17,7 @@ import { contactEnquiryHref } from "@/lib/enquiryLink";
 import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import PackageServiceDetails from "./PackageServiceDetails";
 import PackageDepartureDates from "./PackageDepartureDates";
+import PackageEnquiryForm from "./PackageEnquiryForm";
 import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
 import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
@@ -149,6 +150,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   const sectionLinks = [
     { id: "overview", label: "Overview" },
     ...(departureDates.length ? [{ id: "departure-dates", label: "Dates" }] : []),
+    { id: "enquire", label: "Enquire" },
     ...(pkg.itinerary.length ? [{ id: "itinerary", label: "Itinerary" }] : []),
     { id: "inclusions", label: "What's Included" },
     ...(pkg.gallery.length ? [{ id: "gallery", label: "Gallery" }] : []),
@@ -288,6 +290,11 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
             {departureDates.length > 0 ? (
               <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} withFlightsPrice={withFlightsPrice ? withTaxMark(withFlightsPrice) : undefined} withFlightsPricePune={withFlightsPricePune ? withTaxMark(withFlightsPricePune) : undefined} /></ScrollReveal>
             ) : null}
+
+            {/* Shown on every package, including those with no dates scheduled yet. */}
+            <section id="enquire" className="scroll-mt-28">
+              <PackageEnquiryForm key={pkg.id} packageName={pkg.title} />
+            </section>
 
             {/* Itinerary timeline */}
             {pkg.itinerary.length > 0 && (
