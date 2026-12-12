@@ -31,6 +31,7 @@ interface PackageEnquiryFormProps {
  * Pass `packages` to let the visitor choose (the packages list), or `pkg` to
  * fix the package (that package's own page). Only the package's own upcoming
  * departures can be picked; a package without any takes a preferred date.
+ * The welcome popup has no package field, so it takes any preferred date.
  */
 export default function PackageEnquiryForm({ pkg, packages = [], popup }: PackageEnquiryFormProps) {
   const inputClass = `${inputBase} ${popup ? "py-2.5" : "py-3"}`;
@@ -65,7 +66,7 @@ export default function PackageEnquiryForm({ pkg, packages = [], popup }: Packag
         phone: form.phone,
         email: form.email,
         departureDate: form.departureDate,
-        destination: selected?.title ?? UNDECIDED,
+        destination: popup ? "" : selected?.title ?? UNDECIDED,
         message: form.message,
         ...(popup ? { subject: "Welcome popup enquiry" } : {}),
         source: popup ? "welcome-popup" : pkg ? "package-detail" : "packages-page",
@@ -117,7 +118,7 @@ export default function PackageEnquiryForm({ pkg, packages = [], popup }: Packag
           <span className={labelClass}>Contact no.</span>
           <input type="tel" name="phone" required minLength={6} value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" autoComplete="tel" inputMode="tel" className={inputClass} />
         </label>
-        <label className={`${fieldClass} sm:col-span-2`}>
+        {!popup && <label className={`${fieldClass} sm:col-span-2`}>
           <span className={labelClass}>Package</span>
           {pkg ? (
             <input type="text" readOnly value={pkg.title} className={`${inputClass} bg-slate-50`} />
@@ -130,35 +131,42 @@ export default function PackageEnquiryForm({ pkg, packages = [], popup }: Packag
               <option value={UNDECIDED}>{UNDECIDED}</option>
             </select>
           )}
-        </label>
-        <label className={fieldClass}>
+        </label>}
+        <label className={popup ? `${fieldClass} sm:col-span-2` : fieldClass}>
           <span className={labelClass}>Email</span>
           <input type="email" name="email" required value={form.email} onChange={handleChange} placeholder="name@example.com" autoComplete="email" className={inputClass} />
         </label>
-        <label className={fieldClass}>
-          <span className={labelClass}>Departure date</span>
-          {!selected && !isUndecided ? (
-            <select name="departureDate" disabled value="" className={`${inputClass} disabled:bg-slate-50 disabled:text-slate-400`}>
-              <option value="">Pick package first</option>
-            </select>
-          ) : hasOpenDates ? (
-            <select name="departureDate" required value={form.departureDate} onChange={handleChange} className={inputClass}>
-              <option value="">Select a departure date</option>
-              {dates.map((date) => (
-                <option key={date.startDate} value={date.startDate} disabled={isSoldOut(date)}>
-                  {formatPackageDate(date)}{isSoldOut(date) ? " (sold out)" : ""}
-                </option>
-              ))}
-            </select>
-          ) : (
+        {popup ? (
+          <label className={`${fieldClass} sm:col-span-2`}>
+            <span className={labelClass}>Departure date</span>
             <input type="date" name="departureDate" required min={today || undefined} value={form.departureDate} onChange={handleChange} className={inputClass} />
-          )}
-          {selected && !hasOpenDates && (
-            <span className="block text-xs text-foreground-muted">
-              {dates.length ? "The scheduled dates are sold out. Tell us when you would like to travel." : "No fixed dates yet. Tell us when you would like to travel."}
-            </span>
-          )}
-        </label>
+          </label>
+        ) : (
+          <label className={fieldClass}>
+            <span className={labelClass}>Departure date</span>
+            {!selected && !isUndecided ? (
+              <select name="departureDate" disabled value="" className={`${inputClass} disabled:bg-slate-50 disabled:text-slate-400`}>
+                <option value="">Pick package first</option>
+              </select>
+            ) : hasOpenDates ? (
+              <select name="departureDate" required value={form.departureDate} onChange={handleChange} className={inputClass}>
+                <option value="">Select a departure date</option>
+                {dates.map((date) => (
+                  <option key={date.startDate} value={date.startDate} disabled={isSoldOut(date)}>
+                    {formatPackageDate(date)}{isSoldOut(date) ? " (sold out)" : ""}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input type="date" name="departureDate" required min={today || undefined} value={form.departureDate} onChange={handleChange} className={inputClass} />
+            )}
+            {selected && !hasOpenDates && (
+              <span className="block text-xs text-foreground-muted">
+                {dates.length ? "The scheduled dates are sold out. Tell us when you would like to travel." : "No fixed dates yet. Tell us when you would like to travel."}
+              </span>
+            )}
+          </label>
+        )}
         <label className={`${fieldClass} sm:col-span-2`}>
           <span className={labelClass}>Message</span>
           <textarea name="message" required minLength={3} rows={popup ? 2 : 4} maxLength={8000} value={form.message} onChange={handleChange} placeholder="Number of travellers, questions, special requests…" className={inputClass} />

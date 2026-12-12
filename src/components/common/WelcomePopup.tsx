@@ -6,8 +6,6 @@ import { Check, X } from "lucide-react";
 import WelcomePopupPhotos from "./WelcomePopupPhotos";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import PackageEnquiryForm from "@/components/packages/PackageEnquiryForm";
-import type { TourPackage } from "@/data/mockData";
-import { useCollection } from "@/lib/admin/store";
 import { usePageContent } from "@/lib/pageContent/client";
 
 // Shown once per visit. Closing or submitting it sets this flag for the current
@@ -30,13 +28,6 @@ function markPopupSeen() {
   } catch {
     // Storage blocked (e.g. private mode) — the popup may show again on the next page load.
   }
-}
-
-/** The package enquiry form with every published package. Only mounted while the popup is open. */
-function PopupEnquiryForm({ onSent }: { onSent: (sent: { name: string; email: string }) => void }) {
-  const { items } = useCollection<TourPackage>("packages");
-  const packages = items.filter((pkg) => pkg.status !== "draft");
-  return <PackageEnquiryForm packages={packages} popup={{ onSent }} />;
 }
 
 export default function WelcomePopup() {
@@ -174,10 +165,10 @@ export default function WelcomePopup() {
           ) : (
             <div className="my-auto">
               <div className="mb-3 md:mb-4 md:pr-10">
-                <h3 className="font-heading text-lg font-bold tracking-tight text-primary md:text-2xl">Enquire about a package</h3>
+                <h3 className="font-heading text-lg font-bold tracking-tight text-primary md:text-2xl">Plan your next trip</h3>
                 <p className="mt-1 hidden text-sm leading-6 text-foreground-muted md:block">Share your details and our team will get back to you.</p>
               </div>
-              <PopupEnquiryForm onSent={handleSent} />
+              <PackageEnquiryForm popup={{ onSent: handleSent }} />
             </div>
           )}
         </div>
