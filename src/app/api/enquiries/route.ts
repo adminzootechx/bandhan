@@ -4,6 +4,7 @@ import { isDbConfigured } from "@/lib/db";
 import { getSessionUserId } from "@/lib/auth/session";
 import { createContentItem } from "@/lib/content/db";
 import type { Enquiry } from "@/lib/admin/types";
+import { isCalendarDate } from "@/lib/packageDates";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -19,9 +20,20 @@ export async function POST(request: Request) {
   const email = (body?.email || "").trim().toLowerCase();
   const phone = (body?.phone || "").trim();
   const message = (body?.message || "").trim();
-  if (name.length < 2 || !EMAIL_RE.test(email) || phone.length < 6 || message.length < 3) {
+  // The packages and departures forms ask for a date and package instead, so its message is optional.
+  const asksForPackage = body?.source === "departures-page" || body?.source === "packages-page";
+  const departureDate = isCalendarDate(body?.departureDate) ? body.departureDate : "";
+  if (asksForPackage && (!departureDate || !(body?.destination || "").trim())) {
     return NextResponse.json(
-      { ok: false, error: "Please provide a valid name, email, phone number, and message." },
+      { ok: false, error: "Please choose a departure date and package." },
+      { status: 400 }
+    );
+  }
+  if (name.length < 2 || !EMAIL_RE.test(email) || phone.length < 6 || (!asksForPackage && message.length < 3)) {
+    return NextResponse.json(
+      { ok: false, error: asksForPackage
+        ? "Please provide a valid name, email, and contact number."
+        : "Please provide a valid name, email, phone number, and message." },
       { status: 400 }
     );
   }
@@ -34,13 +46,16 @@ export async function POST(request: Request) {
     phone,
     destination: (body?.destination || "").trim(),
     travelMonth: (body?.travelMonth || "").trim(),
+    departureDate,
     guests: (body?.guests || "").trim(),
     subject: (body?.subject || "").trim(),
     message: message.slice(0, 8000),
     source:
       body?.source === "contact-page" ||
       body?.source === "mice-page" ||
-      body?.source === "welcome-popup"
+      body?.source === "welcome-popup" ||
+      body?.source === "departures-page" ||
+      body?.source === "packages-page"
         ? body.source
         : "enquiry-modal",
     status: "new" as const,

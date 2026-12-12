@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import DepartureCards from "@/components/departures/DepartureCards";
+import PackageEnquiryForm from "@/components/packages/PackageEnquiryForm";
 import { useCollection } from "@/lib/admin/store";
 import type { TourPackage } from "@/data/mockData";
 import { homepagePackages } from "@/lib/packageCategory";
@@ -16,6 +17,11 @@ export default function DeparturesPageClient() {
   const publishedPackages = homepagePackages(packages, "all", Infinity);
   const [departures, setDepartures] = useState<GroupDeparture[] | null>(null);
   const [failed, setFailed] = useState(false);
+
+  const packageNames = [...new Set([
+    ...(departures ?? []).map((departure) => departure.destination.trim()),
+    ...publishedPackages.map((pkg) => pkg.title.trim()),
+  ])].filter(Boolean);
 
   useEffect(() => {
     fetch("/api/departures", { cache: "no-store" })
@@ -60,6 +66,10 @@ export default function DeparturesPageClient() {
             <DepartureCards departures={departures} packages={publishedPackages} className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" />
           </>
         )}
+
+        <div id="enquire" className="mx-auto mt-14 max-w-3xl scroll-mt-28 sm:mt-16">
+          <PackageEnquiryForm title="Enquire about a departure" packageNames={packageNames} source="departures-page" />
+        </div>
       </Container>
     </section>
   );

@@ -62,10 +62,12 @@ export interface Enquiry {
   phone: string;
   destination: string;
   travelMonth?: string;
+  /** YYYY-MM-DD, from the packages and departures page forms. */
+  departureDate?: string;
   guests?: string;
   subject?: string;
   message: string;
-  source: "enquiry-modal" | "contact-page" | "mice-page" | "welcome-popup";
+  source: "enquiry-modal" | "contact-page" | "mice-page" | "welcome-popup" | "departures-page" | "packages-page";
   status: "new" | "contacted" | "closed";
   createdAt: string; // ISO timestamp
 }

@@ -18,6 +18,8 @@ const sourceLabels: Record<Enquiry["source"], string> = {
   "enquiry-modal": "Enquiry form",
   "mice-page": "Corporate / MICE",
   "welcome-popup": "Welcome popup",
+  "departures-page": "Departures page",
+  "packages-page": "Packages page",
 };
 
 function formatDate(iso: string) {
@@ -28,6 +30,11 @@ function formatDate(iso: string) {
     hour: "2-digit",
     minute: "2-digit",
   });
+}
+
+/** A plain YYYY-MM-DD day, formatted without shifting across time zones. */
+function formatDay(day: string) {
+  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
 export default function EnquiriesPage() {
@@ -95,7 +102,7 @@ export default function EnquiriesPage() {
           <table className="w-full text-sm">
             <thead>
               <tr className="bg-sand/60 border-b border-slate-100 text-left">
-                {["Name", "Destination", "Source", "Received", "Status", "Actions"].map((h) => (
+                {["Name", "Destination / Package", "Source", "Received", "Status", "Actions"].map((h) => (
                   <th
                     key={h}
                     className={`px-4 py-3 font-semibold text-xs uppercase tracking-wider text-foreground-muted whitespace-nowrap ${
@@ -131,7 +138,10 @@ export default function EnquiriesPage() {
                       <p className="font-semibold text-primary">{e.name}</p>
                       <p className="text-xs text-foreground-muted">{e.email}</p>
                     </td>
-                    <td className="px-4 py-3 text-foreground">{e.destination || "—"}</td>
+                    <td className="px-4 py-3 text-foreground">
+                      {e.destination || "—"}
+                      {e.departureDate && <p className="text-xs text-foreground-muted">Departs {formatDay(e.departureDate)}</p>}
+                    </td>
                     <td className="px-4 py-3 text-foreground-muted text-xs">
                       {sourceLabels[e.source] || e.source}
                     </td>
@@ -204,7 +214,8 @@ export default function EnquiriesPage() {
                 {[
                   ["Email", open.email],
                   ["Phone", open.phone],
-                  ["Destination", open.destination],
+                  [open.source === "departures-page" || open.source === "packages-page" ? "Package" : "Destination", open.destination],
+                  ["Departure Date", open.departureDate ? formatDay(open.departureDate) : ""],
                   ["Travel Month", open.travelMonth],
                   ["Guests", open.guests],
                   ["Subject", open.subject],

@@ -4,11 +4,12 @@ import React, { useState } from "react";
 import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ArrowUpRight, CalendarClock, MapPin, Search, Star, X } from "lucide-react";
+import { ArrowDown, ArrowUpRight, CalendarClock, MapPin, Search, Star, X } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import PageShell from "@/components/ui/PageShell";
 import PageHero from "@/components/ui/PageHero";
+import PackageEnquiryForm from "@/components/packages/PackageEnquiryForm";
 import type { TourPackage } from "@/data/mockData";
 import { getFullPackageForPackage } from "@/data/packageDetails";
 import { contactEnquiryHref } from "@/lib/enquiryLink";
@@ -82,6 +83,12 @@ export const PackagesPageClient: React.FC = () => {
     [packages]
   );
 
+  // Every published package, whatever the filters above currently hide.
+  const packageNames = React.useMemo(
+    () => [...new Set(packages.filter((pkg) => pkg.status !== "draft").map((pkg) => pkg.title.trim()))].filter(Boolean),
+    [packages]
+  );
+
   // Keep the address bar in step with the visible filters, so the link a
   // traveller copies or bookmarks reproduces what they are actually looking at.
   // `replace` rather than `push` — adjusting a filter should not stack up
@@ -141,6 +148,14 @@ export const PackagesPageClient: React.FC = () => {
         image="https://images.unsplash.com/photo-1544735716-392fe2489ffa?auto=format&fit=crop&q=90&w=3200"
         imageAlt=""
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Tour packages" }]}
+        actions={
+          <a
+            href="#enquire"
+            className="inline-flex min-h-12 items-center gap-2 rounded-[5px] bg-accent px-7 py-3 text-sm font-bold text-white transition-colors hover:bg-accent-dark"
+          >
+            Quick enquiry <ArrowDown size={16} />
+          </a>
+        }
         toolbar={
           <>
             {/* Search box */}
@@ -438,6 +453,10 @@ export const PackagesPageClient: React.FC = () => {
               </div>
             </div>
           </ScrollReveal>
+
+          <div id="enquire" className="mx-auto mt-16 max-w-3xl scroll-mt-28">
+            <PackageEnquiryForm title="Enquire about a package" packageNames={packageNames} source="packages-page" />
+          </div>
         </Container>
       </section>
     </PageShell>
