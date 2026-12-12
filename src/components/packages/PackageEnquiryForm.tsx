@@ -31,7 +31,7 @@ interface PackageEnquiryFormProps {
  * Pass `packages` to let the visitor choose (the packages list), or `pkg` to
  * fix the package (that package's own page). Only the package's own upcoming
  * departures can be picked; a package without any takes a preferred date.
- * The welcome popup has no package field, so it takes any preferred date.
+ * The welcome popup asks for neither a package nor a date.
  */
 export default function PackageEnquiryForm({ pkg, packages = [], popup }: PackageEnquiryFormProps) {
   const inputClass = `${inputBase} ${popup ? "py-2.5" : "py-3"}`;
@@ -136,12 +136,7 @@ export default function PackageEnquiryForm({ pkg, packages = [], popup }: Packag
           <span className={labelClass}>Email</span>
           <input type="email" name="email" required value={form.email} onChange={handleChange} placeholder="name@example.com" autoComplete="email" className={inputClass} />
         </label>
-        {popup ? (
-          <label className={`${fieldClass} sm:col-span-2`}>
-            <span className={labelClass}>Departure date</span>
-            <input type="date" name="departureDate" required min={today || undefined} value={form.departureDate} onChange={handleChange} className={inputClass} />
-          </label>
-        ) : (
+        {!popup && (
           <label className={fieldClass}>
             <span className={labelClass}>Departure date</span>
             {!selected && !isUndecided ? (
