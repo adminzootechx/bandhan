@@ -4,21 +4,28 @@ import React, { useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { submitEnquiry } from "@/lib/admin/store";
-import { todayInIndia } from "@/lib/packageDates";
+import { formatPackageDate, todayInIndia, upcomingPackageDates } from "@/lib/packageDates";
+import type { PackageDepartureDate, TourPackage } from "@/data/mockData";
 
 const inputClass =
   "w-full min-w-0 rounded-lg border border-primary/15 bg-white px-4 py-3 text-base font-medium text-primary outline-none transition placeholder:text-slate-400 hover:border-primary/30 focus:border-accent focus:ring-3 focus:ring-accent/10";
 const labelClass = "text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary/65";
 
-const emptyForm = { name: "", phone: "", email: "", departureDate: "", packageName: "", message: "" };
+const emptyForm = { name: "", phone: "", email: "", departureDate: "", packageId: "", message: "" };
 const noSubscription = () => () => {};
+const UNDECIDED = "Not sure yet";
+
+type EnquiryPackage = Pick<TourPackage, "id" | "title" | "departureDates">;
+
+const isSoldOut = (date: PackageDepartureDate) => Boolean(date.soldOut || date.seatsLeft === 0);
 
 /**
  * Package enquiry form. Leads land in Admin → Enquiries.
- * Pass `packageNames` to let the visitor choose (the packages list), or
- * `packageName` to fix the package (that package's own page).
+ * Pass `packages` to let the visitor choose (the packages list), or `pkg` to
+ * fix the package (that package's own page). Only the package's own upcoming
+ * departures can be picked; a package without any takes a preferred date.
  */
-export default function PackageEnquiryForm({ packageName, packageNames = [] }: { packageName?: string; packageNames?: string[] }) {
+export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: EnquiryPackage; packages?: EnquiryPackage[] }) {
   const [form, setForm] = useState(emptyForm);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -26,11 +33,17 @@ export default function PackageEnquiryForm({ packageName, packageNames = [] }: {
   // Read in the browser only: the page is prerendered, so a build-time date would go stale.
   const today = useSyncExternalStore(noSubscription, () => todayInIndia(), () => "");
 
+  const isUndecided = !pkg && form.packageId === UNDECIDED;
+  const selected = pkg ?? packages.find((item) => item.id === form.packageId);
+  const dates = upcomingPackageDates(selected?.departureDates);
+  const hasOpenDates = dates.some((date) => !isSoldOut(date));
+
   const handleChange = (
     event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
     const { name, value } = event.target;
-    setForm((current) => ({ ...current, [name]: value }));
+    // A date belongs to one package, so changing the package clears it.
+    setForm((current) => ({ ...current, ...(name === "packageId" ? { departureDate: "" } : {}), [name]: value }));
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -43,9 +56,9 @@ export default function PackageEnquiryForm({ packageName, packageNames = [] }: {
         phone: form.phone,
         email: form.email,
         departureDate: form.departureDate,
-        destination: packageName ?? form.packageName,
+        destination: selected?.title ?? UNDECIDED,
         message: form.message,
-        source: packageName ? "package-detail" : "packages-page",
+        source: pkg ? "package-detail" : "packages-page",
       });
       setSubmitted(true);
       setForm(emptyForm);
@@ -78,7 +91,7 @@ export default function PackageEnquiryForm({ packageName, packageNames = [] }: {
   return (
     <form onSubmit={handleSubmit} className="rounded-xl border border-primary/15 bg-white p-5 text-primary shadow-soft sm:p-8">
       <div className="mb-6 border-b border-primary/10 pb-5">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-primary">{packageName ? "Enquire about this package" : "Enquire about a package"}</h2>
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-primary">{pkg ? "Enquire about this package" : "Enquire about a package"}</h2>
         <p className="mt-2 text-sm leading-6 text-foreground-muted">
           Share your details and our team will get back to you.
         </p>
@@ -93,26 +106,46 @@ export default function PackageEnquiryForm({ packageName, packageNames = [] }: {
           <span className={labelClass}>Contact no.</span>
           <input type="tel" name="phone" required minLength={6} value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" autoComplete="tel" inputMode="tel" className={inputClass} />
         </label>
+        <label className="space-y-1.5 sm:col-span-2">
+          <span className={labelClass}>Package</span>
+          {pkg ? (
+            <input type="text" readOnly value={pkg.title} className={`${inputClass} bg-slate-50`} />
+          ) : (
+            <select name="packageId" required value={form.packageId} onChange={handleChange} className={inputClass}>
+              <option value="">Select a package</option>
+              {packages.map((item) => (
+                <option key={item.id} value={item.id}>{item.title}</option>
+              ))}
+              <option value={UNDECIDED}>{UNDECIDED}</option>
+            </select>
+          )}
+        </label>
         <label className="space-y-1.5">
           <span className={labelClass}>Email</span>
           <input type="email" name="email" required value={form.email} onChange={handleChange} placeholder="name@example.com" autoComplete="email" className={inputClass} />
         </label>
         <label className="space-y-1.5">
           <span className={labelClass}>Departure date</span>
-          <input type="date" name="departureDate" required min={today || undefined} value={form.departureDate} onChange={handleChange} className={inputClass} />
-        </label>
-        <label className="space-y-1.5 sm:col-span-2">
-          <span className={labelClass}>Package</span>
-          {packageName ? (
-            <input type="text" readOnly value={packageName} className={`${inputClass} bg-slate-50`} />
-          ) : (
-            <select name="packageName" required value={form.packageName} onChange={handleChange} className={inputClass}>
-              <option value="">Select a package</option>
-              {packageNames.map((name) => (
-                <option key={name} value={name}>{name}</option>
-              ))}
-              <option value="Not sure yet">Not sure yet</option>
+          {!selected && !isUndecided ? (
+            <select name="departureDate" disabled value="" className={`${inputClass} disabled:bg-slate-50 disabled:text-slate-400`}>
+              <option value="">Choose a package first</option>
             </select>
+          ) : hasOpenDates ? (
+            <select name="departureDate" required value={form.departureDate} onChange={handleChange} className={inputClass}>
+              <option value="">Select a departure date</option>
+              {dates.map((date) => (
+                <option key={date.startDate} value={date.startDate} disabled={isSoldOut(date)}>
+                  {formatPackageDate(date)}{isSoldOut(date) ? " (sold out)" : ""}
+                </option>
+              ))}
+            </select>
+          ) : (
+            <input type="date" name="departureDate" required min={today || undefined} value={form.departureDate} onChange={handleChange} className={inputClass} />
+          )}
+          {selected && !hasOpenDates && (
+            <span className="block text-xs text-foreground-muted">
+              {dates.length ? "The scheduled dates are sold out. Tell us when you would like to travel." : "No fixed dates yet. Tell us when you would like to travel."}
+            </span>
           )}
         </label>
         <label className="space-y-1.5 sm:col-span-2">

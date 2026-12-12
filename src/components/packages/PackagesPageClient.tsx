@@ -84,8 +84,8 @@ export const PackagesPageClient: React.FC = () => {
   );
 
   // Every published package, whatever the filters above currently hide.
-  const packageNames = React.useMemo(
-    () => [...new Set(packages.filter((pkg) => pkg.status !== "draft").map((pkg) => pkg.title.trim()))].filter(Boolean),
+  const enquiryPackages = React.useMemo(
+    () => packages.filter((pkg) => pkg.status !== "draft"),
     [packages]
   );
 
@@ -455,7 +455,7 @@ export const PackagesPageClient: React.FC = () => {
           </ScrollReveal>
 
           <div id="enquire" className="mx-auto mt-16 max-w-3xl scroll-mt-28">
-            <PackageEnquiryForm packageNames={packageNames} />
+            <PackageEnquiryForm packages={enquiryPackages} />
           </div>
         </Container>
       </section>

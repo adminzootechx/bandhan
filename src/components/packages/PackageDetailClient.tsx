@@ -293,7 +293,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
 
             {/* Shown on every package, including those with no dates scheduled yet. */}
             <section id="enquire" className="scroll-mt-28">
-              <PackageEnquiryForm key={pkg.id} packageName={pkg.title} />
+              <PackageEnquiryForm key={pkg.id} pkg={pkg} />
             </section>
 
             {/* Itinerary timeline */}
