@@ -4,7 +4,6 @@ import React, { useState, useSyncExternalStore } from "react";
 import { Check } from "lucide-react";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
 import { submitEnquiry } from "@/lib/admin/store";
-import type { Enquiry } from "@/lib/admin/types";
 import { todayInIndia } from "@/lib/packageDates";
 
 const inputClass =
@@ -14,14 +13,8 @@ const labelClass = "text-[0.68rem] font-bold uppercase tracking-[0.14em] text-pr
 const emptyForm = { name: "", phone: "", email: "", departureDate: "", packageName: "", message: "" };
 const noSubscription = () => () => {};
 
-interface PackageEnquiryFormProps {
-  title: string;
-  packageNames: string[];
-  source: Extract<Enquiry["source"], "packages-page" | "departures-page">;
-}
-
-/** Enquiry form below the packages and group departures lists. Leads land in Admin → Enquiries. */
-export default function PackageEnquiryForm({ title, packageNames, source }: PackageEnquiryFormProps) {
+/** Enquiry form below the packages list. Leads land in Admin → Enquiries. */
+export default function PackageEnquiryForm({ packageNames }: { packageNames: string[] }) {
   const [form, setForm] = useState(emptyForm);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -48,7 +41,7 @@ export default function PackageEnquiryForm({ title, packageNames, source }: Pack
         departureDate: form.departureDate,
         destination: form.packageName,
         message: form.message,
-        source,
+        source: "packages-page",
       });
       setSubmitted(true);
       setForm(emptyForm);
@@ -81,7 +74,7 @@ export default function PackageEnquiryForm({ title, packageNames, source }: Pack
   return (
     <form onSubmit={handleSubmit} className="rounded-xl border border-primary/15 bg-white p-5 text-primary shadow-soft sm:p-8">
       <div className="mb-6 border-b border-primary/10 pb-5">
-        <h2 className="font-heading text-2xl font-bold tracking-tight text-primary">{title}</h2>
+        <h2 className="font-heading text-2xl font-bold tracking-tight text-primary">Enquire about a package</h2>
         <p className="mt-2 text-sm leading-6 text-foreground-muted">
           Share your details and our team will get back to you.
         </p>

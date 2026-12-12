@@ -20,8 +20,8 @@ export async function POST(request: Request) {
   const email = (body?.email || "").trim().toLowerCase();
   const phone = (body?.phone || "").trim();
   const message = (body?.message || "").trim();
-  // The packages and departures forms ask for a date and package instead, so its message is optional.
-  const asksForPackage = body?.source === "departures-page" || body?.source === "packages-page";
+  // The packages form asks for a date and package instead, so its message is optional.
+  const asksForPackage = body?.source === "packages-page";
   const departureDate = isCalendarDate(body?.departureDate) ? body.departureDate : "";
   if (asksForPackage && (!departureDate || !(body?.destination || "").trim())) {
     return NextResponse.json(
@@ -54,7 +54,6 @@ export async function POST(request: Request) {
       body?.source === "contact-page" ||
       body?.source === "mice-page" ||
       body?.source === "welcome-popup" ||
-      body?.source === "departures-page" ||
       body?.source === "packages-page"
         ? body.source
         : "enquiry-modal",

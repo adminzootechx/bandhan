@@ -455,7 +455,7 @@ export const PackagesPageClient: React.FC = () => {
           </ScrollReveal>
 
           <div id="enquire" className="mx-auto mt-16 max-w-3xl scroll-mt-28">
-            <PackageEnquiryForm title="Enquire about a package" packageNames={packageNames} source="packages-page" />
+            <PackageEnquiryForm packageNames={packageNames} />
           </div>
         </Container>
       </section>

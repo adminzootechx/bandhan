@@ -18,7 +18,6 @@ const sourceLabels: Record<Enquiry["source"], string> = {
   "enquiry-modal": "Enquiry form",
   "mice-page": "Corporate / MICE",
   "welcome-popup": "Welcome popup",
-  "departures-page": "Departures page",
   "packages-page": "Packages page",
 };
 
@@ -214,7 +213,7 @@ export default function EnquiriesPage() {
                 {[
                   ["Email", open.email],
                   ["Phone", open.phone],
-                  [open.source === "departures-page" || open.source === "packages-page" ? "Package" : "Destination", open.destination],
+                  [open.source === "packages-page" ? "Package" : "Destination", open.destination],
                   ["Departure Date", open.departureDate ? formatDay(open.departureDate) : ""],
                   ["Travel Month", open.travelMonth],
                   ["Guests", open.guests],
