@@ -10,14 +10,13 @@ import { SectionTitle } from "@/components/ui/SectionTitle";
 import { Stagger, StaggerItem } from "@/components/ui/Stagger";
 import type { Destination } from "@/data/mockData";
 import { useCollection } from "@/lib/admin/store";
+import { homepageDestinations } from "@/lib/homepageDestinations";
 import { withTaxMark } from "@/lib/priceLabel";
 
 export const PopularDestinations: React.FC = () => {
   const c = usePageContent("home").destinations;
   const { items } = useCollection<Destination>("destinations");
-  const destinations = items
-    .filter((destination) => destination.status !== "draft" && destination.isFeatured !== false)
-    .slice(0, 8);
+  const destinations = homepageDestinations(items);
 
   return (
     <section id="domestic-tours" className="relative z-10 bg-white py-16 sm:py-24">
