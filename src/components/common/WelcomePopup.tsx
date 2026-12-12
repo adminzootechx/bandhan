@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Briefcase, Check, Heart, Palmtree, Plane, Users, X } from "lucide-react";
+import { Check, X } from "lucide-react";
 import WelcomePopupPhotos from "./WelcomePopupPhotos";
 import { PrimaryButton } from "@/components/ui/PrimaryButton";
-import { submitEnquiry } from "@/lib/admin/store";
+import PackageEnquiryForm from "@/components/packages/PackageEnquiryForm";
+import type { TourPackage } from "@/data/mockData";
+import { useCollection } from "@/lib/admin/store";
 import { usePageContent } from "@/lib/pageContent/client";
 
 // Shown once per visit. Closing or submitting it sets this flag for the current
@@ -13,14 +15,6 @@ import { usePageContent } from "@/lib/pageContent/client";
 const SEEN_KEY = "bandhan-welcome-popup-seen";
 const OPEN_DELAY_MS = 600;
 const CLOSE_BUTTON_DELAY_MS = 2000;
-
-const INTERESTS = [
-  { label: "Domestic tours", icon: Palmtree },
-  { label: "International tours", icon: Plane },
-  { label: "Honeymoon packages", icon: Heart },
-  { label: "Group departures", icon: Users },
-  { label: "Corporate / MICE", icon: Briefcase },
-];
 
 function hasSeenPopup(): boolean {
   try {
@@ -38,12 +32,12 @@ function markPopupSeen() {
   }
 }
 
-// Matches the package enquiry form.
-const inputClass =
-  "w-full min-w-0 rounded-lg border border-primary/15 bg-white px-4 py-3 text-base font-medium text-primary outline-none transition placeholder:text-slate-400 hover:border-primary/30 focus:border-accent focus:ring-3 focus:ring-accent/10";
-const labelClass = "text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary/65";
-
-type Status = "form" | "submitting" | "done";
+/** The package enquiry form with every published package. Only mounted while the popup is open. */
+function PopupEnquiryForm({ onSent }: { onSent: (sent: { name: string; email: string }) => void }) {
+  const { items } = useCollection<TourPackage>("packages");
+  const packages = items.filter((pkg) => pkg.status !== "draft");
+  return <PackageEnquiryForm packages={packages} popup={{ onSent }} />;
+}
 
 export default function WelcomePopup() {
   const pathname = usePathname();
@@ -59,9 +53,7 @@ export default function WelcomePopup() {
 
   const [isOpen, setIsOpen] = useState(false);
   const [canClose, setCanClose] = useState(false);
-  const [status, setStatus] = useState<Status>("form");
-  const [error, setError] = useState("");
-  const [form, setForm] = useState({ name: "", email: "", phone: "", interest: "" });
+  const [sent, setSent] = useState<{ name: string; email: string } | null>(null);
 
   useEffect(() => {
     if (!enabled) return;
@@ -106,37 +98,10 @@ export default function WelcomePopup() {
     setIsOpen(false);
   };
 
-  const updateField =
-    (field: keyof typeof form) =>
-    (event: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((current) => ({ ...current, [field]: event.target.value }));
-
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setStatus("submitting");
-    setError("");
-
-    try {
-      await submitEnquiry({
-        name: form.name,
-        email: form.email,
-        phone: form.phone,
-        destination: "",
-        subject: "Welcome popup sign-up",
-        message: form.interest
-          ? `Signed up from the welcome popup. Interested in: ${form.interest}.`
-          : "Signed up from the welcome popup.",
-        source: "welcome-popup",
-      });
-      markPopupSeen();
-      setStatus("done");
-      setCanClose(true);
-    } catch (submitError) {
-      setError(
-        submitError instanceof Error ? submitError.message : "Something went wrong. Please try again."
-      );
-      setStatus("form");
-    }
+  const handleSent = (details: { name: string; email: string }) => {
+    markPopupSeen();
+    setSent(details);
+    setCanClose(true);
   };
 
   return (
@@ -165,7 +130,7 @@ export default function WelcomePopup() {
         </button>
 
         {/* Photo panel: a banner on phones, the left half from `md` up. */}
-        <div className="relative flex min-h-36 shrink-0 flex-col justify-end overflow-hidden bg-ink-deep p-5 text-white md:min-h-0 md:w-[42%] md:p-8">
+        <div className="relative flex min-h-28 shrink-0 flex-col justify-end overflow-hidden bg-ink-deep p-5 text-white md:min-h-0 md:w-[42%] md:p-8">
           <WelcomePopupPhotos />
           <div className="relative">
             <span className="text-[0.65rem] font-bold uppercase tracking-[0.2em] text-gold">Welcome to Bandhan Tours</span>
@@ -188,17 +153,17 @@ export default function WelcomePopup() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-5 md:p-8">
-          {status === "done" ? (
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain p-5 md:px-8 md:py-6">
+          {sent ? (
             <div role="status" className="my-auto">
               <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700">
                 <Check size={30} strokeWidth={3} />
               </div>
               <h3 className="mt-6 font-heading text-2xl font-bold text-primary">
-                Thank you, {form.name}!
+                Thank you, {sent.name}!
               </h3>
               <p className="mt-3 text-sm leading-7 text-foreground-muted">
-                Our travel team will be in touch on {form.email} with handpicked offers.
+                Our travel team will be in touch about your trip on {sent.email}.
               </p>
               <div className="mt-6">
                 <PrimaryButton variant="navy" size="md" onClick={close}>
@@ -207,62 +172,13 @@ export default function WelcomePopup() {
               </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit}>
-              <div className="mb-4 md:mb-6 md:pr-10">
-                <h3 className="font-heading text-lg font-bold tracking-tight text-primary md:text-2xl">Get exclusive travel deals</h3>
-                <p className="mt-1 text-sm leading-6 text-foreground-muted">Share your details and our travel team will be in touch.</p>
+            <div className="my-auto">
+              <div className="mb-3 md:mb-4 md:pr-10">
+                <h3 className="font-heading text-lg font-bold tracking-tight text-primary md:text-2xl">Enquire about a package</h3>
+                <p className="mt-1 hidden text-sm leading-6 text-foreground-muted md:block">Share your details and our team will get back to you.</p>
               </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2 sm:gap-5">
-                <label className="space-y-1.5">
-                  <span className={labelClass}>Name</span>
-                  <input required minLength={2} value={form.name} onChange={updateField("name")} autoComplete="name" placeholder="Your full name" className={inputClass} />
-                </label>
-                <label className="space-y-1.5">
-                  <span className={labelClass}>Contact no.</span>
-                  <input required type="tel" inputMode="tel" minLength={6} value={form.phone} onChange={updateField("phone")} autoComplete="tel" placeholder="+91 98765 43210" className={inputClass} />
-                </label>
-                <label className="space-y-1.5 sm:col-span-2">
-                  <span className={labelClass}>Email</span>
-                  <input required type="email" value={form.email} onChange={updateField("email")} autoComplete="email" placeholder="name@example.com" className={inputClass} />
-                </label>
-              </div>
-
-              <fieldset className="mt-4 sm:mt-5">
-                <legend className={labelClass}>I&apos;m interested in</legend>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {INTERESTS.map(({ label: interest, icon: Icon }) => (
-                    <label key={interest} className="relative cursor-pointer">
-                      <input
-                        type="radio"
-                        name="interest"
-                        value={interest}
-                        checked={form.interest === interest}
-                        onChange={updateField("interest")}
-                        className="peer sr-only"
-                      />
-                      <span
-                        className={`flex min-h-10 items-center gap-2 rounded-lg border px-2.5 text-[0.8rem] font-semibold transition peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 sm:min-h-11 sm:px-4 sm:text-sm ${
-                          form.interest === interest
-                            ? "border-accent bg-accent text-white"
-                            : "border-primary/15 bg-white text-primary/75 hover:border-accent/40"
-                        }`}
-                      >
-                        <Icon size={15} aria-hidden="true" className="hidden sm:block" />
-                        {interest}
-                      </span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-
-              <div className="mt-5 sm:mt-6">
-                {error && <p className="mb-3 text-sm font-semibold text-red-600" role="alert">{error}</p>}
-                <PrimaryButton type="submit" variant="coral" size="md" isLoading={status === "submitting"} fullWidth>
-                  Get travel deals
-                </PrimaryButton>
-              </div>
-            </form>
+              <PopupEnquiryForm onSent={handleSent} />
+            </div>
           )}
         </div>
       </div>

@@ -22,6 +22,13 @@ const sourceLabels: Record<Enquiry["source"], string> = {
   "package-detail": "Package details page",
 };
 
+/** The list shows the chosen package for popup leads; the details panel still names the form. */
+function listSource(enquiry: Enquiry) {
+  const hasPackage = enquiry.destination && enquiry.destination !== "Not sure yet";
+  if (enquiry.source === "welcome-popup" && hasPackage) return enquiry.destination;
+  return sourceLabels[enquiry.source] || enquiry.source;
+}
+
 function formatDate(iso: string) {
   return new Date(iso).toLocaleString("en-IN", {
     day: "numeric",
@@ -143,7 +150,7 @@ export default function EnquiriesPage() {
                       {e.departureDate && <p className="text-xs text-foreground-muted">Departs {formatDay(e.departureDate)}</p>}
                     </td>
                     <td className="px-4 py-3 text-foreground-muted text-xs">
-                      {sourceLabels[e.source] || e.source}
+                      {listSource(e)}
                     </td>
                     <td className="px-4 py-3 text-foreground-muted whitespace-nowrap text-xs">
                       {formatDate(e.createdAt)}
@@ -214,7 +221,7 @@ export default function EnquiriesPage() {
                 {[
                   ["Email", open.email],
                   ["Phone", open.phone],
-                  [open.source === "packages-page" || open.source === "package-detail" ? "Package" : "Destination", open.destination],
+                  [open.source === "packages-page" || open.source === "package-detail" || open.source === "welcome-popup" ? "Package" : "Destination", open.destination],
                   ["Departure Date", open.departureDate ? formatDay(open.departureDate) : ""],
                   ["Travel Month", open.travelMonth],
                   ["Guests", open.guests],

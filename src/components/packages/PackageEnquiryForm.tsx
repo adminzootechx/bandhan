@@ -7,8 +7,8 @@ import { submitEnquiry } from "@/lib/admin/store";
 import { formatPackageDate, todayInIndia, upcomingPackageDates } from "@/lib/packageDates";
 import type { PackageDepartureDate, TourPackage } from "@/data/mockData";
 
-const inputClass =
-  "w-full min-w-0 rounded-lg border border-primary/15 bg-white px-4 py-3 text-base font-medium text-primary outline-none transition placeholder:text-slate-400 hover:border-primary/30 focus:border-accent focus:ring-3 focus:ring-accent/10";
+const inputBase =
+  "w-full min-w-0 rounded-lg border border-primary/15 bg-white px-4 text-base font-medium text-primary outline-none transition placeholder:text-slate-400 hover:border-primary/30 focus:border-accent focus:ring-3 focus:ring-accent/10";
 const labelClass = "text-[0.68rem] font-bold uppercase tracking-[0.14em] text-primary/65";
 
 const emptyForm = { name: "", phone: "", email: "", departureDate: "", packageId: "", message: "" };
@@ -19,13 +19,22 @@ type EnquiryPackage = Pick<TourPackage, "id" | "title" | "departureDates">;
 
 const isSoldOut = (date: PackageDepartureDate) => Boolean(date.soldOut || date.seatsLeft === 0);
 
+interface PackageEnquiryFormProps {
+  pkg?: EnquiryPackage;
+  packages?: EnquiryPackage[];
+  /** Set by the welcome popup, which has its own card, heading and thank-you screen. */
+  popup?: { onSent: (sent: { name: string; email: string }) => void };
+}
+
 /**
  * Package enquiry form. Leads land in Admin → Enquiries.
  * Pass `packages` to let the visitor choose (the packages list), or `pkg` to
  * fix the package (that package's own page). Only the package's own upcoming
  * departures can be picked; a package without any takes a preferred date.
  */
-export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: EnquiryPackage; packages?: EnquiryPackage[] }) {
+export default function PackageEnquiryForm({ pkg, packages = [], popup }: PackageEnquiryFormProps) {
+  const inputClass = `${inputBase} ${popup ? "py-2.5" : "py-3"}`;
+  const fieldClass = popup ? "space-y-1" : "space-y-1.5";
   const [form, setForm] = useState(emptyForm);
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -58,9 +67,11 @@ export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: Enqui
         departureDate: form.departureDate,
         destination: selected?.title ?? UNDECIDED,
         message: form.message,
-        source: pkg ? "package-detail" : "packages-page",
+        ...(popup ? { subject: "Welcome popup enquiry" } : {}),
+        source: popup ? "welcome-popup" : pkg ? "package-detail" : "packages-page",
       });
-      setSubmitted(true);
+      if (popup) popup.onSent({ name: form.name, email: form.email });
+      else setSubmitted(true);
       setForm(emptyForm);
     } catch (error) {
       setSubmitError(error instanceof Error ? error.message : "Could not submit your enquiry.");
@@ -89,24 +100,24 @@ export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: Enqui
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-primary/15 bg-white p-5 text-primary shadow-soft sm:p-8">
-      <div className="mb-6 border-b border-primary/10 pb-5">
+    <form onSubmit={handleSubmit} className={popup ? "" : "rounded-xl border border-primary/15 bg-white p-5 text-primary shadow-soft sm:p-8"}>
+      {!popup && <div className="mb-6 border-b border-primary/10 pb-5">
         <h2 className="font-heading text-2xl font-bold tracking-tight text-primary">{pkg ? "Enquire about this package" : "Enquire about a package"}</h2>
         <p className="mt-2 text-sm leading-6 text-foreground-muted">
           Share your details and our team will get back to you.
         </p>
-      </div>
+      </div>}
 
-      <div className="grid gap-5 sm:grid-cols-2">
-        <label className="space-y-1.5">
+      <div className={`grid sm:grid-cols-2 ${popup ? "gap-3" : "gap-5"}`}>
+        <label className={fieldClass}>
           <span className={labelClass}>Name</span>
           <input type="text" name="name" required minLength={2} value={form.name} onChange={handleChange} placeholder="Your full name" autoComplete="name" className={inputClass} />
         </label>
-        <label className="space-y-1.5">
+        <label className={fieldClass}>
           <span className={labelClass}>Contact no.</span>
           <input type="tel" name="phone" required minLength={6} value={form.phone} onChange={handleChange} placeholder="+91 98765 43210" autoComplete="tel" inputMode="tel" className={inputClass} />
         </label>
-        <label className="space-y-1.5 sm:col-span-2">
+        <label className={`${fieldClass} sm:col-span-2`}>
           <span className={labelClass}>Package</span>
           {pkg ? (
             <input type="text" readOnly value={pkg.title} className={`${inputClass} bg-slate-50`} />
@@ -120,15 +131,15 @@ export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: Enqui
             </select>
           )}
         </label>
-        <label className="space-y-1.5">
+        <label className={fieldClass}>
           <span className={labelClass}>Email</span>
           <input type="email" name="email" required value={form.email} onChange={handleChange} placeholder="name@example.com" autoComplete="email" className={inputClass} />
         </label>
-        <label className="space-y-1.5">
+        <label className={fieldClass}>
           <span className={labelClass}>Departure date</span>
           {!selected && !isUndecided ? (
             <select name="departureDate" disabled value="" className={`${inputClass} disabled:bg-slate-50 disabled:text-slate-400`}>
-              <option value="">Choose a package first</option>
+              <option value="">Pick package first</option>
             </select>
           ) : hasOpenDates ? (
             <select name="departureDate" required value={form.departureDate} onChange={handleChange} className={inputClass}>
@@ -148,15 +159,15 @@ export default function PackageEnquiryForm({ pkg, packages = [] }: { pkg?: Enqui
             </span>
           )}
         </label>
-        <label className="space-y-1.5 sm:col-span-2">
+        <label className={`${fieldClass} sm:col-span-2`}>
           <span className={labelClass}>Message</span>
-          <textarea name="message" required minLength={3} rows={4} maxLength={8000} value={form.message} onChange={handleChange} placeholder="Number of travellers, questions, special requests…" className={inputClass} />
+          <textarea name="message" required minLength={3} rows={popup ? 2 : 4} maxLength={8000} value={form.message} onChange={handleChange} placeholder="Number of travellers, questions, special requests…" className={inputClass} />
         </label>
       </div>
 
-      <div className="mt-6">
+      <div className={popup ? "mt-4" : "mt-6"}>
         {submitError && <p className="mb-3 text-sm font-semibold text-red-600" role="alert">{submitError}</p>}
-        <PrimaryButton type="submit" variant="coral" size="md" isLoading={submitting} className="w-full sm:w-auto">
+        <PrimaryButton type="submit" variant="coral" size="md" isLoading={submitting} className={popup ? "w-full" : "w-full sm:w-auto"}>
           Send enquiry
         </PrimaryButton>
       </div>
