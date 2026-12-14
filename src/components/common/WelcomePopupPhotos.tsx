@@ -10,11 +10,20 @@ import { homepageDestinations } from "@/lib/homepageDestinations";
 const SLIDE_MS = 4500;
 const FALLBACK = { id: "fallback", name: "Marina Bay, Singapore", image: "/pdf-assets/singapore-marina-bay.jpg" };
 
-/** Popup backdrop: the photos from the homepage's destinations section, one after another. */
-export default function WelcomePopupPhotos() {
+export interface PopupPhoto {
+  id: string;
+  name: string;
+  image: string;
+}
+
+/**
+ * Popup backdrop, one photo after another: the given photos on a package page,
+ * otherwise those from the homepage's destinations section.
+ */
+export default function WelcomePopupPhotos({ photos }: { photos?: PopupPhoto[] }) {
   const { items } = useCollection<Destination>("destinations");
   const withPhotos = homepageDestinations(items).filter((destination) => destination.image);
-  const slides = withPhotos.length ? withPhotos : [FALLBACK];
+  const slides: PopupPhoto[] = photos?.length ? photos : withPhotos.length ? withPhotos : [FALLBACK];
   const count = slides.length;
 
   const [step, setStep] = useState(0);

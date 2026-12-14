@@ -1,5 +1,6 @@
 "use client";
 
+import { trackLead } from "@/lib/leadTracking";
 import { useCallback, useSyncExternalStore } from "react";
 import { seedForCollection } from "@/lib/content/seeds";
 import type { CollectionKey, Enquiry, WithId } from "./types";
@@ -222,6 +223,7 @@ export async function submitEnquiry(input: Omit<Enquiry, "id" | "status" | "crea
     body: JSON.stringify(input),
   });
   if (!response.ok) throw new Error(await readError(response, "Could not submit your enquiry."));
+  trackLead(input);
   return response.json();
 }
 

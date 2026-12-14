@@ -44,9 +44,19 @@ function formatDay(day: string) {
   return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 }
 
+/**
+ * Matches any part of the package name. The message and subject count too:
+ * older popup leads have no package saved but often mention the place.
+ */
+function matchesPackage(enquiry: Enquiry, search: string) {
+  const text = [enquiry.destination, enquiry.subject, enquiry.message].join(" ").toLowerCase();
+  return text.includes(search.trim().toLowerCase());
+}
+
 export default function EnquiriesPage() {
   const { items, ready } = useCollection<Enquiry>("enquiries");
   const [filter, setFilter] = useState<"all" | Enquiry["status"]>("all");
+  const [packageSearch, setPackageSearch] = useState("");
   const [open, setOpen] = useState<Enquiry | null>(null);
 
   const sorted = useMemo(
@@ -54,12 +64,18 @@ export default function EnquiriesPage() {
     [items]
   );
 
-  const filtered = filter === "all" ? sorted : sorted.filter((e) => e.status === filter);
+  const packageNames = useMemo(
+    () => [...new Set(items.map((e) => e.destination?.trim()).filter((name) => name && name !== "Not sure yet"))].sort(),
+    [items]
+  );
+
+  const inPackage = sorted.filter((e) => matchesPackage(e, packageSearch));
+  const filtered = filter === "all" ? inPackage : inPackage.filter((e) => e.status === filter);
   const counts = {
-    all: items.length,
-    new: items.filter((e) => e.status === "new").length,
-    contacted: items.filter((e) => e.status === "contacted").length,
-    closed: items.filter((e) => e.status === "closed").length,
+    all: inPackage.length,
+    new: inPackage.filter((e) => e.status === "new").length,
+    contacted: inPackage.filter((e) => e.status === "contacted").length,
+    closed: inPackage.filter((e) => e.status === "closed").length,
   };
 
   const setStatus = async (id: string, status: Enquiry["status"]) => {
@@ -85,6 +101,29 @@ export default function EnquiriesPage() {
   return (
     <div>
       <PageHeader title="Enquiries" description="Leads submitted from the website forms." />
+
+      {/* Package filter */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <label htmlFor="enquiry-package" className="text-sm font-semibold text-primary">Show leads for</label>
+        <input
+          id="enquiry-package"
+          type="search"
+          list="enquiry-packages"
+          value={packageSearch}
+          onChange={(event) => setPackageSearch(event.target.value)}
+          placeholder="All packages (type Vietnam, Bali…)"
+          autoComplete="off"
+          className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-primary outline-none focus:border-primary/40 sm:w-80"
+        />
+        <datalist id="enquiry-packages">
+          {packageNames.map((name) => <option key={name} value={name} />)}
+        </datalist>
+        {packageSearch && (
+          <button type="button" onClick={() => setPackageSearch("")} className="px-2 py-1 text-sm font-semibold text-accent hover:text-accent-dark">
+            Show all
+          </button>
+        )}
+      </div>
 
       {/* Filter tabs */}
       <div className="flex flex-wrap gap-2 mb-4">
@@ -131,7 +170,7 @@ export default function EnquiriesPage() {
               ) : filtered.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-foreground-muted">
-                    No enquiries here.
+                    {packageSearch ? `No enquiries for “${packageSearch}”.` : "No enquiries here."}
                   </td>
                 </tr>
               ) : (
