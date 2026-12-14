@@ -20,7 +20,7 @@ import PackageDepartureDates from "./PackageDepartureDates";
 import PackageEnquiryForm from "./PackageEnquiryForm";
 import { upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
-import { itineraryDayPhotos } from "@/lib/itineraryPhotos";
+import { chosenDayPhotos } from "@/lib/itineraryPhotos";
 import { telHref, useSiteSettings } from "@/lib/siteSettings";
 import { DEFAULT_FLIGHT_FROM, parseMoney, withFlightsTotal, type FlightOption } from "@/lib/bookings/pricing";
 
@@ -104,7 +104,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
   const [flights, setFlights] = useState<FlightOption>("without");
   const departureDates = upcomingPackageDates(pkg.departureDates);
-  const dayPhotos = itineraryDayPhotos(pkg.gallery, pkg.itinerary.length);
+  const dayPhotos = chosenDayPhotos(pkg.gallery, pkg.itinerary);
 
   const testimonials = useMemo(() => {
     const destination = packageDestinationLabel(pkg).toLowerCase();

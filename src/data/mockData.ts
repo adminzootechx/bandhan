@@ -54,6 +54,8 @@ export interface ItineraryDay {
   description: string;
   meals: string;
   stay?: string;
+  /** Photo chosen in admin. Unset uses a gallery photo on some days; "" shows none. */
+  image?: string;
 }
 
 export interface PackageFaq {
