@@ -1,6 +1,7 @@
 "use client";
 
 import { trackLead } from "@/lib/leadTracking";
+import { leadOrigin, type LeadOrigin } from "@/lib/leadOrigin";
 import { useCallback, useSyncExternalStore } from "react";
 import { seedForCollection } from "@/lib/content/seeds";
 import type { CollectionKey, Enquiry, WithId } from "./types";
@@ -216,11 +217,11 @@ export const store = {
   },
 };
 
-export async function submitEnquiry(input: Omit<Enquiry, "id" | "status" | "createdAt">) {
+export async function submitEnquiry(input: Omit<Enquiry, "id" | "status" | "createdAt" | keyof LeadOrigin>) {
   const response = await fetch("/api/enquiries", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(input),
+    body: JSON.stringify({ ...input, ...leadOrigin() }),
   });
   if (!response.ok) throw new Error(await readError(response, "Could not submit your enquiry."));
   trackLead(input);

@@ -11,7 +11,8 @@
     "test:tour-dates": "node scripts/test-tour-dates.mjs",
     "test:booking-pricing": "node scripts/test-booking-pricing.mjs",
     "test:admin-session": "node scripts/test-admin-session.mjs",
-    "db:migrate": "node scripts/migrate.mjs"
+    "db:migrate": "node scripts/migrate.mjs",
+    "test:lead-origin": "node scripts/test-lead-origin.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",

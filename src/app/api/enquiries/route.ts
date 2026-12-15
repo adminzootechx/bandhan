@@ -6,6 +6,9 @@ import { createContentItem } from "@/lib/content/db";
 import type { Enquiry } from "@/lib/admin/types";
 import { isCalendarDate } from "@/lib/packageDates";
 
+/** Optional lead-origin text: trimmed, capped, and dropped when empty. */
+const short = (value: unknown, max: number) => (typeof value === "string" && value.trim() ? value.trim().slice(0, max) : undefined);
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
@@ -48,6 +51,10 @@ export async function POST(request: Request) {
     guests: (body?.guests || "").trim(),
     subject: (body?.subject || "").trim(),
     message: message.slice(0, 8000),
+    page: short(body?.page, 120),
+    cameFrom: short(body?.cameFrom, 80),
+    campaign: short(body?.campaign, 120),
+    landingPage: short(body?.landingPage, 200),
     source:
       body?.source === "contact-page" ||
       body?.source === "mice-page" ||

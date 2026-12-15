@@ -68,6 +68,14 @@ export interface Enquiry {
   subject?: string;
   message: string;
   source: "enquiry-modal" | "contact-page" | "mice-page" | "welcome-popup" | "packages-page" | "package-detail";
+  /** The page the form was sent from, e.g. "Homepage". */
+  page?: string;
+  /** How the visitor reached the site, e.g. "Google Ads" or "Google search". */
+  cameFrom?: string;
+  /** The ad or link's utm_campaign, when it has one. */
+  campaign?: string;
+  /** The first page they opened on the site. */
+  landingPage?: string;
   status: "new" | "contacted" | "closed";
   createdAt: string; // ISO timestamp
 }

@@ -4,6 +4,7 @@ import { Inter, Poppins, Noto_Sans_Devanagari } from "next/font/google";
 import "@/styles/globals.css";
 import Chatbot from "@/components/common/Chatbot";
 import WelcomePopup from "@/components/common/WelcomePopup";
+import RememberVisit from "@/components/common/RememberVisit";
 import WhatsAppButton from "@/components/common/WhatsAppButton";
 import { siteUrl } from "@/lib/siteConfig";
 import { AuthProvider } from "@/lib/auth/useAuth";
@@ -80,6 +81,7 @@ export default function RootLayout({
           {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_MEASUREMENT_ID}');`}
         </Script>
         <ScrollProgress />
+        <RememberVisit />
         <AuthProvider>
           {children}
           <Chatbot />

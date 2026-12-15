@@ -26,7 +26,15 @@ const sourceLabels: Record<Enquiry["source"], string> = {
 function listSource(enquiry: Enquiry) {
   const hasPackage = enquiry.destination && enquiry.destination !== "Not sure yet";
   if (enquiry.source === "welcome-popup" && hasPackage) return enquiry.destination;
-  return sourceLabels[enquiry.source] || enquiry.source;
+  const form = sourceLabels[enquiry.source] || enquiry.source;
+  // Only these forms appear on many pages; the others are their own page.
+  const onManyPages = enquiry.source === "welcome-popup" || enquiry.source === "enquiry-modal";
+  return onManyPages && enquiry.page ? `${form} on ${enquiry.page}` : form;
+}
+
+/** "Google Ads · Vietnam campaign"; empty for leads saved before this was recorded. */
+function cameFrom(enquiry: Enquiry) {
+  return [enquiry.cameFrom, enquiry.campaign].filter(Boolean).join(" · ");
 }
 
 function formatDate(iso: string) {
@@ -49,7 +57,7 @@ function formatDay(day: string) {
  * older popup leads have no package saved but often mention the place.
  */
 function matchesPackage(enquiry: Enquiry, search: string) {
-  const text = [enquiry.destination, enquiry.subject, enquiry.message].join(" ").toLowerCase();
+  const text = [enquiry.destination, enquiry.subject, enquiry.message, enquiry.page, enquiry.cameFrom, enquiry.campaign].join(" ").toLowerCase();
   return text.includes(search.trim().toLowerCase());
 }
 
@@ -190,6 +198,7 @@ export default function EnquiriesPage() {
                     </td>
                     <td className="px-4 py-3 text-foreground-muted text-xs">
                       {listSource(e)}
+                      {cameFrom(e) && <p className={`mt-1 font-semibold ${e.cameFrom === "Google Ads" ? "text-accent-dark" : "text-primary"}`}>{cameFrom(e)}</p>}
                     </td>
                     <td className="px-4 py-3 text-foreground-muted whitespace-nowrap text-xs">
                       {formatDate(e.createdAt)}
@@ -266,6 +275,10 @@ export default function EnquiriesPage() {
                   ["Guests", open.guests],
                   ["Subject", open.subject],
                   ["Source", sourceLabels[open.source] || open.source],
+                  ["Sent from", open.page],
+                  ["Came from", open.cameFrom],
+                  ["Ad campaign", open.campaign],
+                  ["First page", open.landingPage === "/" ? "Homepage" : open.landingPage],
                   ["Received", formatDate(open.createdAt)],
                 ]
                   .filter(([, v]) => v)
