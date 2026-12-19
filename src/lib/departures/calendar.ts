@@ -1,6 +1,6 @@
 import type { TourPackage } from "@/data/mockData";
 import { packageDestinationLabel } from "@/lib/packageCategory";
-import { isCalendarDate, packageDateBookingHref, upcomingPackageDates } from "@/lib/packageDates";
+import { isCalendarDate, offeredPackageDates, packageDateBookingHref, upcomingPackageDates } from "@/lib/packageDates";
 import type { GroupDeparture } from "./types";
 
 export interface CalendarDate {
@@ -128,7 +128,7 @@ export function buildCalendar(
   const journeys = new Map<string, CalendarJourney>();
 
   for (const pkg of published) {
-    const dates = upcomingPackageDates(pkg.departureDates, today);
+    const dates = upcomingPackageDates(offeredPackageDates(pkg), today);
     journeys.set(pkg.id, {
       key: pkg.id,
       title: pkg.title,

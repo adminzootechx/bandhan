@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { initialBookingDate } from "@/lib/packageDates";
+import { initialBookingDate, offeredPackageDates } from "@/lib/packageDates";
 import Image from "@/components/ui/SiteImage";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -324,7 +324,7 @@ export default function BookingEngine() {
   const [step, setStep] = useState(0);
   const [travelDate, setTravelDate] = useState(() => initialBookingDate(searchParams.get("date"), initialTravelMonth));
   const [departureCity, setDepartureCity] = useState("");
-  const [flights, setFlights] = useState<FlightOption>(() => parseFlightOption(searchParams.get("flights")));
+  const [flightChoice, setFlights] = useState<FlightOption>(() => parseFlightOption(searchParams.get("flights")));
   // A package date with flights from another city (e.g. Pune) passes ?from=pune in its booking link.
   const flightFromOverride = parseFlightFrom(searchParams.get("from"));
   const [durationLabel, setDurationLabel] = useState(initialDuration);
@@ -364,6 +364,9 @@ export default function BookingEngine() {
     "";
   const selectedPackage = activePackages.find((item) => item.id === effectiveSelectedId);
   const selectedDestination = activeDestinations.find((item) => item.id === effectiveSelectedId);
+  // A link can still ask for flights after they were switched off for this package in admin.
+  const noFlights = source === "package" && Boolean(selectedPackage?.noFlights);
+  const flights: FlightOption = noFlights ? "without" : flightChoice;
   const fullPackage = selectedPackage ? getFullPackageForPackage(selectedPackage) : null;
   const effectiveDuration =
     durationLabel ||
@@ -406,7 +409,7 @@ export default function BookingEngine() {
     startingPrice,
     source === "package" ? selectedPackage?.pricing : undefined,
     source === "package" ? flightFromOverride : undefined,
-    source === "package" ? bookingDateFare(selectedPackage?.departureDates, travelDate) : undefined
+    source === "package" ? bookingDateFare(offeredPackageDates(selectedPackage), travelDate) : undefined
   );
   const selectedAddons: SelectedAddon[] = pricing.addons
     .filter((addon) => addonIds.includes(addon.id))
@@ -995,16 +998,19 @@ export default function BookingEngine() {
                 <div className="mt-9 border-t border-primary/10 pt-7">
                   <Eyebrow tone="muted">Flights</Eyebrow>
                   <h3 className="mt-1.5 font-heading text-base font-bold text-primary">
-                    With flights or without flights?
+                    {noFlights ? "Without flights" : "With flights or without flights?"}
                   </h3>
                   <p className="mb-4 mt-1.5 text-sm leading-6 text-foreground-muted">
-                    Book the land package only, or add return flights to your estimate.
+                    {noFlights
+                      ? "This tour is currently available without flights only."
+                      : "Book the land package only, or add return flights to your estimate."}
                   </p>
                   <FlightChoice
                     value={flights}
                     onChange={setFlights}
                     pricing={pricing}
                     startingPoint={snapshot.startingPoint}
+                    noFlights={noFlights}
                   />
                 </div>
 

@@ -25,6 +25,7 @@ import {
   type SelectedAddon,
   type TravellerBreakdown,
 } from "@/lib/bookings/pricing";
+import { offeredPackageDates } from "@/lib/packageDates";
 import type { GroupDeparture } from "@/lib/departures/types";
 
 type Basis = BookingSource | "departure";
@@ -66,7 +67,7 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
     tripleRooms: 0,
   });
   const [addonIds, setAddonIds] = useState<string[]>([]);
-  const [flights, setFlights] = useState<FlightOption>("without");
+  const [flightChoice, setFlights] = useState<FlightOption>("without");
   const [travellerNames, setTravellerNames] = useState("");
   const [specialRequirements, setSpecialRequirements] = useState("");
   const [budget, setBudget] = useState("");
@@ -131,11 +132,13 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
         : basis === "departure"
           ? selectedDeparture?.price || undefined
           : undefined;
+  const noFlights = basis === "package" && Boolean(selectedPackage?.noFlights);
+  const flights: FlightOption = noFlights ? "without" : flightChoice;
   const pricing = pricingForStartingPrice(
     startingPrice,
     basis === "package" ? selectedPackage?.pricing : undefined,
     undefined,
-    basis === "package" ? bookingDateFare(selectedPackage?.departureDates, travelDate) : undefined
+    basis === "package" ? bookingDateFare(offeredPackageDates(selectedPackage), travelDate) : undefined
   );
   const payingTravellers =
     travellers.adults + travellers.childrenWithBed + travellers.childrenWithoutBed;
@@ -522,6 +525,7 @@ export default function AgentBookingForm({ mode = "agent" }: { mode?: "agent" | 
                 onChange={setFlights}
                 pricing={pricing}
                 startingPoint={snapshot.startingPoint}
+                noFlights={noFlights}
               />
             </div>
 

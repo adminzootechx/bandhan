@@ -18,7 +18,7 @@ import { SecondaryButton } from "@/components/ui/SecondaryButton";
 import PackageServiceDetails from "./PackageServiceDetails";
 import PackageDepartureDates from "./PackageDepartureDates";
 import PackageEnquiryForm from "./PackageEnquiryForm";
-import { upcomingPackageDates } from "@/lib/packageDates";
+import { offeredPackageDates, upcomingPackageDates } from "@/lib/packageDates";
 import { TAX_NOTE, formatPriceText, withTaxMark } from "@/lib/priceLabel";
 import { chosenDayPhotos } from "@/lib/itineraryPhotos";
 import { telHref, useSiteSettings } from "@/lib/siteSettings";
@@ -102,8 +102,10 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
   const settings = useSiteSettings();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [galleryIndex, setGalleryIndex] = useState<number | null>(null);
-  const [flights, setFlights] = useState<FlightOption>("without");
-  const departureDates = upcomingPackageDates(pkg.departureDates);
+  const [flightChoice, setFlights] = useState<FlightOption>("without");
+  const noFlights = Boolean(pkg.noFlights);
+  const flights: FlightOption = noFlights ? "without" : flightChoice;
+  const departureDates = upcomingPackageDates(offeredPackageDates(pkg));
   const dayPhotos = chosenDayPhotos(pkg.gallery, pkg.itinerary);
 
   const testimonials = useMemo(() => {
@@ -288,7 +290,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
             </ScrollReveal>
 
             {departureDates.length > 0 ? (
-              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} withFlightsPrice={withFlightsPrice ? withTaxMark(withFlightsPrice) : undefined} withFlightsPricePune={withFlightsPricePune ? withTaxMark(withFlightsPricePune) : undefined} /></ScrollReveal>
+              <ScrollReveal><PackageDepartureDates packageId={pkg.id} dates={departureDates} basePrice={withTaxMark(pkg.price)} withFlightsPrice={withFlightsPrice ? withTaxMark(withFlightsPrice) : undefined} withFlightsPricePune={withFlightsPricePune ? withTaxMark(withFlightsPricePune) : undefined} noFlights={noFlights} /></ScrollReveal>
             ) : null}
 
             {/* Shown on every package, including those with no dates scheduled yet. */}
@@ -346,7 +348,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
                 <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-gold-dark">The details</span>
                 <h2 className="mt-3 font-heading text-4xl font-extrabold tracking-[-0.03em] text-primary sm:text-5xl">Everything, clearly arranged</h2>
 
-                <PackageServiceDetails details={pkg.serviceDetails} showVisa={!isDomesticPackage(pkg)} />
+                <PackageServiceDetails details={pkg.serviceDetails} showVisa={!isDomesticPackage(pkg)} showFlights={!noFlights} />
 
                 {(pkg.inclusions.length > 0 || pkg.exclusions.length > 0) && <div className="mt-8 grid grid-cols-1 gap-8 border-t border-primary/15 pt-7 md:grid-cols-2">
                   {pkg.inclusions.length > 0 && <div className="md:border-r md:border-primary/12 md:pr-8">
@@ -513,7 +515,11 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
           <aside id="book" className="space-y-4 scroll-mt-28 lg:sticky lg:top-32">
             <div className="overflow-hidden border border-primary/12 bg-white shadow-premium">
               <div className="bg-primary px-7 py-7 text-white">
-                <div role="radiogroup" aria-label="Flights" className="mb-6 grid grid-cols-2 gap-1 border border-white/20 p-1">
+                {noFlights ? (
+                  <div className="mb-6 border border-white/20 p-1">
+                    <span className="block bg-gold px-2 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-primary">Without flights</span>
+                  </div>
+                ) : <div role="radiogroup" aria-label="Flights" className="mb-6 grid grid-cols-2 gap-1 border border-white/20 p-1">
                   {([
                     { value: "without", label: "Without flights" },
                     { value: "with", label: "With flights" },
@@ -529,7 +535,7 @@ export const PackageDetailClient: React.FC<PackageDetailClientProps> = ({
                       {option.label}
                     </button>
                   ))}
-                </div>
+                </div>}
                 <span className="block text-[10px] font-bold uppercase tracking-[0.2em] text-gold">
                   Starting From
                 </span>

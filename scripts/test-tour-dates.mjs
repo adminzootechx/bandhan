@@ -143,3 +143,19 @@ test("departure card details survive saving and sold-out dates cannot be booked"
   assert.match(html, /Lowest Price/);
   assert.equal((html.match(/href="\/book\?/g) || []).length, 1);
 });
+
+test("with flights switched off, with-flights dates are offered without flights at the land price", () => {
+  const departureDates = [
+    { startDate: "2099-01-10", departureType: "mumbai", fare: 79999, highlight: "lowest-price" },
+    { startDate: "2099-02-10", departureType: "pune", fare: 81999, note: "New Year", highlight: "celebration" },
+    { startDate: "2099-03-10", fare: 59999, seatsLeft: 4 },
+  ];
+  assert.deepEqual(plain(dates.normalizePackageDates(dates.offeredPackageDates({ departureDates, noFlights: true }))), [
+    { startDate: "2099-01-10", departureType: "joining-leaving" },
+    { startDate: "2099-02-10", departureType: "joining-leaving", note: "New Year", highlight: "celebration" },
+    { startDate: "2099-03-10", fare: 59999, seatsLeft: 4 },
+  ]);
+  assert.equal(dates.offeredPackageDates({ departureDates, noFlights: false }), departureDates);
+  assert.equal(dates.offeredPackageDates({ departureDates }), departureDates);
+  assert.equal(dates.offeredPackageDates(undefined), undefined);
+});

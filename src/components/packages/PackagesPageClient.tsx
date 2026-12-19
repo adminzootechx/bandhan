@@ -17,6 +17,7 @@ import { useCollection } from "@/lib/admin/store";
 import { fuzzySearch, PACKAGE_SEARCH_KEYS } from "@/lib/fuzzySearch";
 import { PlaceSearchInput } from "@/components/ui/PlaceSearchInput";
 import { withTaxMark } from "@/lib/priceLabel";
+import { GROUP_TOUR_ORDER_ID, PACKAGE_ORDER_ID, savedTourOrder, sortTours, type TourOrder } from "@/lib/tourOrder";
 import {
   CATEGORY_TABS as TABS,
   TRAVEL_STYLE_FILTERS,
@@ -47,6 +48,7 @@ const TRAVEL_MONTHS = travelMonthOptions();
 
 export const PackagesPageClient: React.FC = () => {
   const { items: packages } = useCollection<TourPackage>("packages");
+  const { items: settings } = useCollection<TourOrder>("settings");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -123,7 +125,12 @@ export const PackagesPageClient: React.FC = () => {
 
   const searchedPackages = fuzzySearch(packages, query, PACKAGE_SEARCH_KEYS);
 
-  const filteredPackages = searchedPackages
+  // A search keeps its best matches first.
+  const orderedPackages = query.trim()
+    ? searchedPackages
+    : sortTours(searchedPackages, savedTourOrder(settings, activeTab === "group-tours" ? GROUP_TOUR_ORDER_ID : PACKAGE_ORDER_ID));
+
+  const filteredPackages = orderedPackages
     .filter((pkg) => pkg.status !== "draft")
     .filter((pkg) => matchesPackageCategory(pkg, activeTab))
     .filter((pkg) => destination === "all" || packageDestinationLabel(pkg) === destination)

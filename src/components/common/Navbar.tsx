@@ -217,7 +217,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
 
   const navLinks = [
     { label: "Home", href: "/" },
-    { label: "Group Tours", href: "/group-tours" },
+    // The client swapped these two names: "Packages" is this link, "Group Tours" is the dropdown.
+    { label: "Packages", href: "/group-tours" },
     { label: "Departures", href: "/departures" },
     { label: "Plan a Custom Trip", href: "/plan-a-custom-trip" },
     { label: "Corporate / MICE", href: "/mice" },
@@ -309,7 +310,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
                     : "text-white/85 hover:text-[color:var(--nav-highlight)] after:w-0 hover:after:w-full"
                 }`}
               >
-                Packages
+                Group Tours
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="14"
@@ -895,7 +896,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onEnquiryClick, solidAtTop: forc
                 aria-controls="mobile-package-links"
                 type="button"
               >
-                Packages
+                Group Tours
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
                   width="20"

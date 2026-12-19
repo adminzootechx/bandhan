@@ -26,7 +26,7 @@ function dateParts(value: string) {
   };
 }
 
-export default function PackageDepartureDates({ packageId, dates, basePrice, withFlightsPrice, withFlightsPricePune }: {
+export default function PackageDepartureDates({ packageId, dates, basePrice, withFlightsPrice, withFlightsPricePune, noFlights = false }: {
   packageId: string;
   dates: PackageDepartureDate[];
   /** Land-only price, shown on dates without a fare of their own. */
@@ -34,6 +34,8 @@ export default function PackageDepartureDates({ packageId, dates, basePrice, wit
   /** "With flights" prices from admin, shown on Mumbai / Pune dates without a fare of their own. */
   withFlightsPrice?: string;
   withFlightsPricePune?: string;
+  /** Every date is without flights, so there is nothing to filter by. */
+  noFlights?: boolean;
 }) {
   const [filter, setFilter] = useState<DepartureFilter>("all");
   if (!dates.length) return null;
@@ -57,7 +59,7 @@ export default function PackageDepartureDates({ packageId, dates, basePrice, wit
           {filter === "all" ? "All departure dates" : filters.find((item) => item.value === filter)?.label} ({visible.length})
         </div>
 
-        <div className="flex flex-wrap gap-2.5 px-4 py-3 sm:px-7">
+        {noFlights ? null : <div className="flex flex-wrap gap-2.5 px-4 py-3 sm:px-7">
           {filters.map((item) => (
             <button
               key={item.value}
@@ -70,9 +72,9 @@ export default function PackageDepartureDates({ packageId, dates, basePrice, wit
               {item.label}
             </button>
           ))}
-        </div>
+        </div>}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-5 text-xs font-medium text-blue-800 sm:px-7">
+        <div className={`flex flex-wrap items-center justify-between gap-2 px-4 pb-5 text-xs font-medium text-blue-800 sm:px-7 ${noFlights ? "pt-4" : ""}`}>
           <span>Find the departure that works for you</span>
           {hasCelebrations ? <span className="flex items-center gap-1.5 text-violet-700"><span className="h-2 w-2 rounded-sm bg-violet-600" /> Celebrations</span> : null}
         </div>

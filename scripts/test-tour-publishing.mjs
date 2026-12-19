@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import vm from "node:vm";
@@ -11,7 +11,12 @@ function load(path, overrides = {}, globals = {}) {
   const { outputText } = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true } });
   const testModule = { exports: {} };
   vm.runInNewContext(outputText, { module: testModule, exports: testModule.exports,
-    require: (name) => Object.hasOwn(overrides, name) ? overrides[name] : require(name),
+    require: (name) => {
+      if (Object.hasOwn(overrides, name)) return overrides[name];
+      // Anything a test doesn't replace is the app's real file, so new imports don't break the tests.
+      const file = name.startsWith("@/") && [".ts", ".tsx"].map((ext) => `src/${name.slice(2)}${ext}`).find((path) => existsSync(new URL(`../${path}`, import.meta.url)));
+      return file ? load(file, overrides, globals) : require(name);
+    },
     console, crypto: globalThis.crypto, URL, ...globals }, { filename: path });
   return testModule.exports;
 }
@@ -442,27 +447,39 @@ test("collection seeding fills only an empty collection, once per warm process, 
   assert.equal(reads, 6, "an empty read before each seed attempt, a re-read after it, and one read once populated");
 });
 
-test("the admin renders group-tour creation, draft publishing and category-moving controls", () => {
+function renderTourManager(collections, props) {
   const React = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const { default: Manager } = load("src/components/admin/TourPackageManager.tsx", {
-    "@/lib/admin/store": { store: {}, useCollection: () => ({ ready: true, items: [{ ...trip, status: "draft" }] }) },
+    "@/lib/admin/store": { store: {}, useCollection: (key) => ({ ready: true, items: collections[key] || [] }) },
     "@/lib/packageCategory": category,
-    "./PageHeader": (props) => React.createElement("header", null, props.title, props.action),
-    "@/components/ui/PrimaryButton": { PrimaryButton: (props) => React.createElement("button", { type: props.type, disabled: props.disabled, onClick: props.onClick }, props.children) },
+    "./PageHeader": (header) => React.createElement("header", null, header.title, header.action),
+    "@/components/ui/PrimaryButton": { PrimaryButton: (button) => React.createElement("button", { type: button.type, disabled: button.disabled, onClick: button.onClick }, button.children) },
     "./ResourceManager": { Thumb: () => null },
     "./MediaPicker": () => null, "./TourPackagePreview": () => null,
-    "./TourDatesEditor": () => null,
-    "@/lib/packageDates": load("src/lib/packageDates.ts"),
-    "@/lib/priceLabel": load("src/lib/priceLabel.ts"),
-    "@/lib/packageMenu": load("src/lib/packageMenu.ts"),
+    "./TourDatesEditor": () => null, "./DayPhotoField": () => null,
+    "./TourOrderControl": load("src/components/admin/TourOrderControl.tsx"),
     "@/lib/admin/packageDraft": { usePackageEditorDraft: () => [null, () => {}] },
   });
-  const html = renderToStaticMarkup(React.createElement(Manager));
+  return renderToStaticMarkup(React.createElement(Manager, props));
+}
+
+test("the admin renders group-tour creation, draft publishing and category-moving controls", () => {
+  const html = renderTourManager({ packages: [{ ...trip, status: "draft" }] });
   assert.match(html, /New group tour/);
   assert.match(html, /Add to Group Tours/);
   assert.match(html, /Move to category/);
   assert.match(html, />Publish<\/button>/);
+});
+
+test("the admin lists Packages and Group Tours in their own saved order, with controls to move them", () => {
+  const settings = [{ id: "site" }, { id: "group-tour-order", order: ["nepal", "bali"] }, { id: "package-order", order: ["kerala"] }];
+  const order = (html) => [...html.matchAll(/Position of (\w+)/g)].map((match) => match[1]);
+  const tours = ["Bali", "Kerala", "Nepal"].map((title) => ({ ...trip, id: title.toLowerCase(), title, travelStyles: ["group"] }));
+  const html = renderTourManager({ packages: tours, settings }, { initialCategory: "group-tours" });
+  assert.deepEqual(order(html), ["Nepal", "Bali", "Kerala"]);
+  assert.deepEqual(order(renderTourManager({ packages: tours, settings })), ["Kerala", "Bali", "Nepal"]);
+  assert.match(html, /Move Nepal down/);
 });
 
 test("the header package menu keeps its original entries and follows admin overrides", () => {

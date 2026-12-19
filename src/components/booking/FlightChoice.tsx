@@ -10,11 +10,14 @@ export default function FlightChoice({
   onChange,
   pricing,
   startingPoint,
+  noFlights = false,
 }: {
   value: FlightOption;
   onChange: (value: FlightOption) => void;
   pricing: Pick<PackagePricing, "flightPrice" | "flightFrom">;
   startingPoint?: string;
+  /** The package is sold without flights only. */
+  noFlights?: boolean;
 }) {
   const from = pricing.flightFrom?.trim() || DEFAULT_FLIGHT_FROM;
   const flightPrice = pricing.flightPrice || 0;
@@ -34,10 +37,10 @@ export default function FlightChoice({
           : `Return flights ex-${from}. Airfare confirmed by your consultant.`,
       Icon: Plane,
     },
-  ];
+  ].filter((option) => !noFlights || option.value === "without");
 
   return (
-    <div role="radiogroup" aria-label="Flights" className="grid gap-px border border-primary/12 bg-primary/12 sm:grid-cols-2">
+    <div role="radiogroup" aria-label="Flights" className={`grid gap-px border border-primary/12 bg-primary/12 ${noFlights ? "" : "sm:grid-cols-2"}`}>
       {options.map(({ value: option, label, hint, Icon }) => {
         const selected = value === option;
         return (

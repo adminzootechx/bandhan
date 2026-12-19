@@ -62,6 +62,24 @@ export function upcomingPackageDates(value: unknown, today = todayInIndia()) {
   }
 }
 
+/**
+ * A package's departure dates as they can be booked now. When flights are switched off in admin,
+ * dates entered as "with flights" run as land-only dates; their own fare includes the airfare, so
+ * it is dropped and the package's land price applies. The saved dates are left as they are.
+ */
+export function offeredPackageDates(pkg?: { departureDates?: PackageDepartureDate[]; noFlights?: boolean } | null) {
+  if (!pkg?.noFlights || !Array.isArray(pkg.departureDates)) return pkg?.departureDates;
+  return pkg.departureDates.map((date) => {
+    if (date?.departureType !== "mumbai" && date?.departureType !== "pune") return date;
+    return {
+      ...date,
+      departureType: "joining-leaving" as const,
+      fare: undefined,
+      highlight: date.highlight === "lowest-price" ? undefined : date.highlight,
+    };
+  });
+}
+
 export function formatPackageDate(date: PackageDepartureDate) {
   const format = (value: string) => new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T00:00:00Z`));
   return date.endDate && date.endDate !== date.startDate

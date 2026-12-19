@@ -155,6 +155,8 @@ export interface TourPackage {
   gallery?: PackageGalleryImage[];
   faqs?: PackageFaq[];
   pricing?: PackagePricing;
+  /** Set in admin when the tour is currently sold without flights only; "With flights" is then hidden everywhere. */
+  noFlights?: boolean;
   status?: "draft" | "active";
 }
 

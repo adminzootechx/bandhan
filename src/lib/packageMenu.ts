@@ -29,6 +29,7 @@ const DEFAULT_MENU: Array<[id: string, label: string, section: PackageMenuSectio
   ["best-of-europe-2027", "Best of Europe", "International"],
   ["japan-autumn-delights", "Japan Autumn Delights", "International"],
   ["scandinavia-northern-lights", "Scandinavia & Northern Lights", "International"],
+  ["nepal", "Nepal", "International"],
 ];
 const DEFAULT_ORDER = new Map(DEFAULT_MENU.map(([id], index) => [id, index]));
 const DEFAULT_LABEL = new Map(DEFAULT_MENU.map(([id, label]) => [id, label]));

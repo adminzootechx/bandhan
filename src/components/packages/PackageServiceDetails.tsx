@@ -14,9 +14,9 @@ const SERVICES: { kind: PackageServiceKey; label: string; icon: LucideIcon }[] =
   { kind: "visa", label: "Visa", icon: Stamp },
 ];
 
-export default function PackageServiceDetails({ details, showVisa = true }: { details: PackageServiceDetails[]; showVisa?: boolean }) {
+export default function PackageServiceDetails({ details, showVisa = true, showFlights = true }: { details: PackageServiceDetails[]; showVisa?: boolean; showFlights?: boolean }) {
   const [active, setActive] = useState<PackageServiceKey>("hotel");
-  const services = showVisa ? SERVICES : SERVICES.filter((service) => service.kind !== "visa");
+  const services = SERVICES.filter((service) => (showVisa || service.kind !== "visa") && (showFlights || service.kind !== "flights"));
   const entries = useMemo(
     () => new Map(details.map((detail) => [detail.kind, detail.items.filter(Boolean)])),
     [details]
@@ -27,7 +27,7 @@ export default function PackageServiceDetails({ details, showVisa = true }: { de
 
   return (
     <div className="mt-8 border-y border-primary/15 bg-transparent">
-      <div className={`grid grid-cols-3 border-b border-primary/15 ${services.length === 6 ? "sm:grid-cols-6" : "sm:grid-cols-5"}`}>
+      <div className={`grid border-b border-primary/15 ${services.length === 6 ? "grid-cols-3 sm:grid-cols-6" : services.length === 5 ? "grid-cols-3 sm:grid-cols-5" : "grid-cols-4"}`}>
         {services.map((service) => {
           const isActive = selected.kind === service.kind;
           const Icon = service.icon;
